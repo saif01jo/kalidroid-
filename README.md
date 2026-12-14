@@ -1,153 +1,190 @@
-# KaliDroid
+<div align="center">
+  <img src="kali-emblem.png" width="140" alt="KaliDroid emblem">
+  <h1>KaliDroid</h1>
+  <p><strong>Run a full Kali Linux virtual machine on Android, without root.</strong></p>
+  <p>
+    <a href="../../releases/latest"><strong>Download the latest release</strong></a>
+    ·
+    <a href="SHA256SUMS">Verify the APK checksum</a>
+    ·
+    <a href="../../issues">Report a bug</a>
+  </p>
+</div>
 
-Unofficial Kali Linux build of [Podroid](https://github.com/ExTV/Podroid).
-**This is a modified fork, not the official app.** Not affiliated with or
-supported by the Podroid author.
+> **بالعربي:** KaliDroid بشغّل Kali Linux كامل على أندرويد بدون روت، ومش عن طريق Termux أو PRoot. التطبيق نسخة معدّلة غير رسمية من Podroid، وبيشغّل Kali داخل آلة افتراضية باستخدام AVF/pKVM إذا الجهاز بدعمها، أو QEMU إذا ما بدعمها. المشروع لسا تجريبي، فجرّبه على مسؤوليتك وبلّغ عن أي مشكلة من صفحة Issues.
 
-| | |
+KaliDroid is an unofficial Kali Linux build of [Podroid](https://github.com/ExTV/Podroid).
+**This is a modified fork, not the official app.** It is not affiliated with or
+supported by the Podroid author, Kali Linux, or Offensive Security.
+
+## Screenshots
+
+| Login | System information |
+|---|---|
+| <img src="login.jpg" width="360" alt="KaliDroid login screen"> | <img src="fastfetch.jpg" width="360" alt="KaliDroid fastfetch output"> |
+
+## Highlights
+
+- Full Kali Linux ARM64 guest using a squashfs rootfs, with a real kernel and
+  complete userspace inside a virtual machine.
+- No root required.
+- AVF/pKVM backend when the device supports it, with automatic QEMU fallback.
+- Separate application ID (`org.kalidroid.app`), so it can coexist with the
+  official Podroid app.
+- In-app update checks point to this repository's releases.
+- Terminal, port forwarding, and USB passthrough come from upstream Podroid.
+
+## Requirements
+
+| Item | Requirement |
 |---|---|
 | Package | `org.kalidroid.app` |
-| Version | 1.2.9-kalidroid.7 (40) |
-| Guest | Kali Linux (squashfs rootfs, ARM64) |
-| Guest login | `root` / `kalidroid` |
-| Min Android | 8.0 (API 26) |
-| Arch | arm64-v8a only |
+| Current version | 1.2.9-kalidroid.7 (40) |
+| Guest | Kali Linux, ARM64 squashfs rootfs |
+| Android | 8.0 (API 26) or newer |
+| Architecture | arm64-v8a only |
+| Free storage | At least 2 GB for first boot |
+| Root | Not required |
 
 ## Status
 
-Experimental. The APK is a rebrand of a binary release (it is not built from
-upstream sources), so it is behind upstream and may have bugs the official app
-does not.
+Experimental. The APK is a patched rebuild of an upstream binary release; it is
+not built from upstream sources. It may therefore lag behind upstream Podroid
+and may contain bugs that the official app does not.
 
-Confirmed booting on an Android 16 (API 36) arm64 device with QEMU backend. Builds.
+Booting has been confirmed on an Android 16 (API 36) arm64 device using the
+QEMU backend. Reports from other devices are welcome, especially when they
+include the device model, Android version, and backend used.
+
 ## Install
 
-1. Download the APK from [Releases](../../releases).
-2. Uninstall any KaliDroid build signed with a different key first — Android
-   refuses to update across signing keys. (The official Podroid has a different
-   application id, so it can stay installed.)
-3. Open the app and grant the permissions it asks for.
-4. First start extracts the ~450 MB rootfs to app storage. Make sure you have
-   at least 2 GB free and keep the app in the foreground for that first boot.
+1. Download the APK from [Releases](../../releases/latest).
+2. Optionally verify it against [SHA256SUMS](SHA256SUMS).
+3. Uninstall any KaliDroid build signed with a different key first. Android
+   refuses to update across signing keys. The official Podroid uses a
+   different application ID, so it can stay installed.
+4. Open the app and grant the permissions it asks for.
+5. Keep the app in the foreground during first boot. It extracts the roughly
+   450 MB rootfs to app storage, so make sure at least 2 GB is free.
 
 If you use the **AVF (pKVM)** backend, Android requires a one-time grant per
-install (the app shows the exact command, or use Shizuku):
+install. The app shows the exact command, or you can use Shizuku:
 
-```
+```sh
 adb shell pm grant org.kalidroid.app android.permission.MANAGE_VIRTUAL_MACHINE
 adb shell pm grant org.kalidroid.app android.permission.USE_CUSTOM_VIRTUAL_MACHINE
 ```
 
-Without the grant the app falls back to the QEMU backend automatically.
+Without the grant, the app falls back to the QEMU backend automatically.
 
-## Guest login
+## First login and security
 
-The terminal greets you with:
+Default guest login:
 
-```
-Welcome to KaliDroid (Kali GNU/Linux Rolling)
-Kernel ... on aarch64 (hvc0)
-
-  Default login:  root  /  kalidroid
-  Change root password:    passwd
-  Create a regular user:   adduser <name>
-                           (then: usermod -aG sudo <name>)
-
-kalidroid login:
+```text
+Username: root
+Password: kalidroid
 ```
 
-Log in as `root` with password `kalidroid` (SSH on port 9922 uses the same
-password). Change it with `passwd` — it is the same well-known default as
-upstream Podroid's `root` / `podroid`, so change it before exposing the VM to
-your network.
+SSH uses port 9922 with the same password. Change the password immediately
+with `passwd`, especially before exposing the virtual machine to your network.
+You can also create a regular user:
+
+```sh
+adduser <name>
+usermod -aG sudo <name>
+```
 
 ## Differences from Podroid
 
 - Kali Linux guest instead of Alpine.
-- Guest hostname `kalidroid`, KaliDroid login banner, default root password
-  `kalidroid` (upstream: `podroid`).
-- New application id (`org.kalidroid.app`) so it can coexist with the official
-  app and does not overwrite it.
-- The in-app update check points at **this** repository's releases, so it can
-  never offer you an official Alpine build.
-- Help/bug-report links point here.
-- Launcher name, notification channel and About text say KaliDroid.
-- Kali-inspired launcher icon: the Kali dragon emblem on a dark navy tile
-  (regenerate with `gen_icon.py`; source artwork in `icon/`).
+- Guest hostname `kalidroid`, KaliDroid login banner, and default root
+  password `kalidroid` instead of upstream's `podroid`.
+- New application ID (`org.kalidroid.app`) so it does not overwrite Podroid.
+- In-app update checks point at this repository's releases, so the app does
+  not offer an official Alpine build.
+- Help and bug-report links point to this repository.
+- Launcher name, notification channel, and About text say KaliDroid.
+- Kali-inspired launcher icon generated by [`gen_icon.py`](gen_icon.py).
 
-Everything else — the VM engine, QEMU/AVF backends, terminal, port forwarding,
-USB passthrough — is upstream Podroid code. Guest-side helper names
-(`podroid-getty`, `podroid-backup`, the `podroid-*.service` units,
-`/var/backups/podroid`, `Download/Podroid/backups`) are intentionally left
-unchanged, because the app talks to them by name.
+Everything else, including the VM engine, QEMU/AVF backends, terminal, port
+forwarding, and USB passthrough, is upstream Podroid code. Guest-side helper
+names such as `podroid-getty`, `podroid-backup`, the `podroid-*.service`
+units, `/var/backups/podroid`, and `Download/Podroid/backups` are intentionally
+left unchanged because the app talks to them by name.
 
-## Known issues
+## Known issues and notes
 
-All three start-up crashes of the early builds are fixed in
+- First boot is slow because it extracts the roughly 450 MB rootfs once. Keep
+  the app in the foreground until the console appears.
+- The signing key is not the upstream key. Uninstall any KaliDroid build
+  signed with a different key before installing another build.
+- AVF/pKVM availability depends on the device and Android build. QEMU is the
+  fallback when AVF is unavailable or its permissions have not been granted.
+
+The three startup crashes found in early builds were fixed in
 `1.2.9-kalidroid.5`:
 
 1. **`foregroundServiceType` dropped by apktool.** The service declares
-   `specialUse` (`0x40000000`); apktool 2.7 rebuilt it as `0` and Android 14+
-   threw `MissingForegroundServiceTypeException`. `patch_fgs.py` restores the
-   value in the compiled manifest after every build.
-2. **Renamed broadcast actions broke R8 switches.** R8 compiles the
+   `specialUse` (`0x40000000`); apktool 2.7 rebuilt it as `0`, and Android 14+
+   threw `MissingForegroundServiceTypeException`. [`patch_fgs.py`](patch_fgs.py)
+   restores the value in the compiled manifest after every build.
+2. **Renamed broadcast actions broke R8 switches.** R8 compiles
    `when (action)` blocks into `switch (action.hashCode())` with the hash baked
    in (`com.excp.podroid.action.START` = `0x48aa4b9c`). Renaming the literals
    made every branch miss, so `startForeground()` was never called and Android
-   killed the process with
-   `ForegroundServiceDidNotStartInTimeException`. The action strings are
-   internal identifiers and are **not** rebranded.
+   killed the process with `ForegroundServiceDidNotStartInTimeException`. The
+   action strings are internal identifiers and are **not** rebranded.
 3. **Compressed assets.** `AssetManager.openFd()` only works on stored assets;
-   apktool compressed the squashfs, so the app could not read the expected size
-   and re-extracted the 450 MB rootfs on every launch. The big assets are now
-   stored (`doNotCompress` in `apktool.yml`).
-
-Other notes:
-
-- First boot is slow (extracts the ~450 MB rootfs once) and needs ~2 GB free.
-  Keep the app in the foreground until the console appears.
-- The signing key is not the upstream key. Uninstall any KaliDroid build signed
-  with a different key before installing.
+   apktool compressed the squashfs, so the app could not read the expected
+   size and re-extracted the 450 MB rootfs on every launch. The large assets
+   are now stored with `doNotCompress` in `apktool.yml`.
 
 ## How this build was made
 
-The APK is a patched rebuild of the upstream release, not compiled from source:
+The APK is a patched rebuild of the upstream release, not compiled from
+source. The modification scripts and diff are kept in this repository for
+transparency:
 
-- [`changes.diff`](changes.diff) — every modification against a fresh decode of
-  the base APK
+- [`changes.diff`](changes.diff): modifications against a fresh decode of the
+  base APK.
 - [`apply.py`](apply.py), [`apply2.py`](apply2.py), [`apply3.py`](apply3.py),
   [`apply4.py`](apply4.py), [`apply5.py`](apply5.py), [`apply6.py`](apply6.py),
-  [`apply7.py`](apply7.py) — the scripts that apply them, in that order (later
-  scripts deliberately undo earlier ones)
-- [`gen_icon.py`](gen_icon.py) + [`icon/`](icon/) — generates the Kali dragon
-  launcher icon at every density (needs Pillow)
-- [`CrashLog.smali`](CrashLog.smali) — diagnostic crash/breadcrumb recorder that
-  writes to `files/console.log` (installed by `apply4.py`, removed again by
-  `apply6.py` for release; optional, useful on devices whose logcat is
-  encrypted)
-- [`patch_fgs.py`](patch_fgs.py) — post-build step that restores
-  `foregroundServiceType=specialUse` in the compiled manifest (apktool 2.7 with
-  an API-33 framework drops it, which crashes the app on Android 14+)
-- [`mkdiff.py`](mkdiff.py) — regenerates `changes.diff`
-- [`NOTICE.txt`](NOTICE.txt) — full change log, the guest-image rebuild steps
-  (including the `unsquashfs` setuid pitfall), signing details, rebuild recipe
-
-## License
-
-Podroid is licensed under the **GNU GPL v2**. This fork is distributed under the
-same license. The corresponding source is the upstream Podroid source plus the
-modifications in `changes.diff`, which are applied to a decoded copy of the
-upstream APK (see `NOTICE.txt` for the exact steps).
-
-If you redistribute an APK built from this repository you must also make the
-source available and keep the GPLv2 text and the original copyright notices.
-
-The Kali dragon logo is a trademark of **Offensive Security** and is not part of
-the GPL grant. This is an unofficial fork; the mark is used only to show that the
-guest system is Kali Linux, and the project is not endorsed by Offensive
-Security.
+  and [`apply7.py`](apply7.py): scripts that apply the changes in order. Later
+  scripts deliberately undo parts of earlier ones.
+- [`gen_icon.py`](gen_icon.py): generates the Kali dragon launcher icon at
+  every density. It requires Pillow.
+- [`CrashLog.smali`](CrashLog.smali): diagnostic crash and breadcrumb recorder
+  that writes to `files/console.log`. It is installed by `apply4.py` and
+  removed again by `apply6.py` for release.
+- [`patch_fgs.py`](patch_fgs.py): post-build step that restores
+  `foregroundServiceType=specialUse` in the compiled manifest.
+- [`mkdiff.py`](mkdiff.py): regenerates `changes.diff`.
 
 ## Reporting bugs
 
-Please use this repository's [Issues](../../issues), not the upstream tracker —
-the upstream author cannot support builds with a Kali guest.
+Please use this repository's [Issues](../../issues), not the upstream tracker.
+The upstream author cannot support builds with a Kali guest.
+
+A useful bug report includes:
+
+- Device model and Android version.
+- KaliDroid version.
+- Backend used: AVF/pKVM or QEMU.
+- What you expected, what happened, and the exact error message.
+- Relevant logs or screenshots, with personal information removed.
+
+## License
+
+Podroid is licensed under the **GNU GPL v2**. This fork is distributed under
+the same license. The corresponding source is the upstream Podroid source plus
+the modifications in [`changes.diff`](changes.diff) and the scripts in this
+repository, applied to a decoded copy of the upstream APK.
+
+If you redistribute an APK built from this repository, you must also make the
+source available and keep the GPLv2 text and original copyright notices.
+
+The Kali dragon logo is a trademark of **Offensive Security** and is not part
+of the GPL grant. This is an unofficial fork; the mark is used only to show
+that the guest system is Kali Linux, and the project is not endorsed by
+Offensive Security.
