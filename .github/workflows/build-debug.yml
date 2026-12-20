@@ -65,6 +65,14 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
           df -h /
 
+      # The qemu Docker target also builds the arm64 rootfs-builder
+      # stage (final copies from packer), so binfmt is still needed
+      # here even though QEMU itself cross-compiles natively on x86.
+      - name: Set up QEMU binfmt for arm64 Docker stages
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       - name: Build QEMU + bridge
         run: ./build-all.sh qemu
 
