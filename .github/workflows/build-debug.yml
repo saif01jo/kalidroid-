@@ -23,7 +23,11 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Native arm64 runner: the Docker stages build linux/arm64 images,
+    # and emulating them on x86 (binfmt) made the kernel step alone
+    # take 37+ min (run #2, 2026-12-20). Standard arm64 runners work
+    # in private repos and draw from the plan's included minutes.
+    runs-on: ubuntu-24.04-arm
     # QEMU (~30 min first build) + kernel (5-10 min) + UML + Gradle.
     timeout-minutes: 150
     steps:
@@ -58,13 +62,9 @@ jobs:
       - name: Point build scripts at the NDK
         run: echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
-      # The guest rootfs/kernel stages build linux/arm64 Docker images
-      # on an x86_64 runner; without binfmt emulation they die with
-      # "exec /bin/sh: exec format error" (first CI run, 2026-12-20).
-      - name: Set up QEMU binfmt for arm64 Docker builds
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: arm64
+      # No QEMU binfmt needed: the runner itself is arm64. (On the old
+      # x86 runner, arm64 Docker stages died with "exec format error"
+      # until docker/setup-qemu-action was added, then ran ~5x slower.)
 
       # NOTE: no Docker layer cache yet — build-all.sh calls plain
       # `docker build`, so each CI run rebuilds kernel/QEMU/UML from
