@@ -8,6 +8,14 @@ name: Build KaliDroid (debug)
 #
 # No signing secrets are used here: assembleDebug only. The release
 # keystore is created and wired up separately, never committed.
+#
+# Split by host architecture (learned from runs #1-#3, 2026-12-20/21):
+# - guest (kernel/initramfs/rootfs) builds linux/arm64 Docker images,
+#   so it runs on a native arm64 runner (x86 + binfmt was ~5x slower).
+# - qemu/uml cross-compile with the NDK's linux-x86_64 host toolchain,
+#   so they must run on x86 (on arm64: "C compiler cannot create
+#   executables").
+# - apk assembles on x86 from both artifact sets.
 
 on:
   workflow_dispatch:
@@ -22,23 +30,91 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    # Native arm64 runner: the Docker stages build linux/arm64 images,
-    # and emulating them on x86 (binfmt) made the kernel step alone
-    # take 37+ min (run #2, 2026-12-20). Standard arm64 runners work
-    # in private repos and draw from the plan's included minutes.
+  guest:
+    name: Guest kernel + rootfs (arm64)
     runs-on: ubuntu-24.04-arm
-    # QEMU (~30 min first build) + kernel (5-10 min) + UML + Gradle.
-    timeout-minutes: 150
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      # The Docker stages (kernel/QEMU/UML) need several GB of scratch.
+      - name: Build kernel + initramfs
+        run: ./build-all.sh initramfs
+
+      - name: Build rootfs (Alpine for now, Kali in phase 3)
+        run: ./build-all.sh rootfs
+
+      - name: Upload guest assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: guest-assets
+          path: |
+            app/src/main/assets/vmlinuz-virt
+            app/src/main/assets/initrd.img
+            app/src/main/assets/alpine-rootfs.squashfs
+          retention-days: 7
+
+  native:
+    name: QEMU + UML (x86 cross-compile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Free runner disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk \
-                      /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
           df -h /
+
+      - name: Build QEMU + bridge
+        run: ./build-all.sh qemu
+
+      - name: Build UML kernels + supervisor
+        run: ./build-all.sh uml
+
+      - name: Upload native libs
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-libs
+          path: |
+            app/src/main/jniLibs/arm64-v8a/
+            app/src/main/assets/qemu/
+          retention-days: 7
+
+      # GPL: the UML kernel source tarball must ship with any
+      # distributed build that includes the UML backend.
+      - name: Upload UML source tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: uml-source
+          path: out/uml-source-*.tar.zst
+          retention-days: 14
+
+  apk:
+    name: Debug APK
+    needs: [guest, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download guest assets
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-assets
+          path: app/src/main/assets
+
+      - name: Download native libs
+        uses: actions/download-artifact@v4
+        with:
+          name: native-libs
+          path: native-libs
+
+      - name: Place native libs
+        run: |
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/qemu
+          cp -r native-libs/app/src/main/jniLibs/arm64-v8a/. app/src/main/jniLibs/arm64-v8a/
+          cp -r native-libs/app/src/main/assets/qemu/. app/src/main/assets/qemu/
+          ls -lh app/src/main/assets app/src/main/jniLibs/arm64-v8a
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -59,30 +135,6 @@ jobs:
             build-tools;36.0.0
             ndk;27.2.12479018
 
-      - name: Point build scripts at the NDK
-        run: echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-
-      # No QEMU binfmt needed: the runner itself is arm64. (On the old
-      # x86 runner, arm64 Docker stages died with "exec format error"
-      # until docker/setup-qemu-action was added, then ran ~5x slower.)
-
-      # NOTE: no Docker layer cache yet — build-all.sh calls plain
-      # `docker build`, so each CI run rebuilds kernel/QEMU/UML from
-      # scratch (~45 min). Add buildx cache-from/to per stage later
-      # if run time becomes a problem.
-
-      - name: Build kernel + initramfs
-        run: ./build-all.sh initramfs
-
-      - name: Build rootfs (Alpine for now, Kali in phase 3)
-        run: ./build-all.sh rootfs
-
-      - name: Build QEMU + bridge
-        run: ./build-all.sh qemu
-
-      - name: Build UML kernels + supervisor
-        run: ./build-all.sh uml
-
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
 
@@ -102,13 +154,4 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/debug/SHA256SUMS
-          retention-days: 14
-
-      # GPL: the UML kernel source tarball must ship with any
-      # distributed build that includes the UML backend.
-      - name: Upload UML source tarball
-        uses: actions/upload-artifact@v4
-        with:
-          name: uml-source
-          path: out/uml-source-*.tar.zst
           retention-days: 14
