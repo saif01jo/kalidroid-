@@ -168,8 +168,8 @@ object AvfDiagnostics {
 
         if (AvfCapabilities.choose(pre.capabilitiesRaw) is AvfCapabilities.ProtectedVmChoice.Unsupported) {
             return "not applicable on this device: the hypervisor only supports protected VMs " +
-                "(caps=${pre.capabilitiesDecoded}), and Podroid's custom Linux kernel can run only as a " +
-                "non-protected VM. This is expected, not a failure: Podroid automatically uses the QEMU " +
+                "(caps=${pre.capabilitiesDecoded}), and KaliDroid's custom Linux kernel can run only as a " +
+                "non-protected VM. This is expected, not a failure: KaliDroid automatically uses the QEMU " +
                 "backend here."
         }
 
@@ -213,8 +213,8 @@ object AvfDiagnostics {
                 // framework rejected our non-protected VM at build/run instead. Same
                 // expected outcome as the early check above, not a failure.
                 "not applicable on this device: AVF rejected a non-protected VM " +
-                    "(${cause.message}). Podroid's custom Linux kernel can run only as a non-protected " +
-                    "VM. This is expected, not a failure: Podroid automatically uses the QEMU backend here."
+                    "(${cause.message}). KaliDroid's custom Linux kernel can run only as a non-protected " +
+                    "VM. This is expected, not a failure: KaliDroid automatically uses the QEMU backend here."
             } else {
                 "FAILED: ${cause.javaClass.simpleName}: ${cause.message}"
             }

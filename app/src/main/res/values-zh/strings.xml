@@ -4,7 +4,7 @@
   Copyright (C) 2024-2026 Podroid contributors
 -->
 <resources>
-    <string name="app_name">Podroid</string>
+    <string name="app_name">KaliDroid</string>
 
     <!-- VM Status -->
     <string name="vm_status">虚拟机状态</string>
@@ -56,7 +56,7 @@
     <string name="ram_label">内存</string>
     <string name="network_label">网络</string>
     <string name="ssh_access">SSH 访问</string>
-    <string name="ssh_password_hint">ssh root@&lt;手机-ip&gt; -p 9922   (密码: podroid)</string>
+    <string name="ssh_password_hint">ssh root@&lt;手机-ip&gt; -p 9922   (密码: kalidroid)</string>
     <string name="load_balance">负载均衡</string>
     <string name="load_balance_description">根据本机自动调整 CPU、内存、存储和带宽。</string>
     <string name="load_balance_resources_hint">已由负载均衡自动设置。在上一步关闭负载均衡后可手动选择。</string>
@@ -106,7 +106,7 @@
     <string name="avf_diagnostic">AVF (pKVM) 诊断</string>
     <string name="running_avf_diagnostic">运行 AVF 诊断…</string>
     <string name="probing_avf">正在探测…</string>
-    <string name="export_diagnostic_subject">Podroid 诊断日志</string>
+    <string name="export_diagnostic_subject">KaliDroid 诊断日志</string>
     <string name="export_diagnostic_chooser">分享诊断日志</string>
     <string name="export_diagnostic_failed">导出失败：%1$s</string>
     <string name="unknown_error">未知错误</string>
@@ -134,7 +134,7 @@
     <string name="port_forwards_count">端口转发 (%1$d)</string>
     <string name="port_forwards_clean">全部清除</string>
     <string name="port_forwards_clean_confirm_title">移除所有端口转发？</string>
-    <string name="port_forwards_clean_confirm_body">这将移除全部 %1$d 条转发规则。Podroid 自身的转发（SSH、显示、音频）不受影响。</string>
+    <string name="port_forwards_clean_confirm_body">这将移除全部 %1$d 条转发规则。KaliDroid 自身的转发（SSH、显示、音频）不受影响。</string>
     <string name="port_forwards_clean_confirm_btn">全部移除</string>
     <string name="none">无</string>
     <string name="active">活动</string>
@@ -159,7 +159,7 @@
     <string name="status_live_hint">每秒更新 2 次</string>
     <string name="status_chart_window">最近约 1 分钟</string>
     <string name="status_resource_phone">手机</string>
-    <string name="status_resource_vm">Podroid 虚拟机</string>
+    <string name="status_resource_vm">KaliDroid 虚拟机</string>
     <string name="status_metric_phone_cpu">CPU（平均）</string>
     <string name="status_metric_phone_ram">内存（手机）</string>
     <string name="status_metric_phone_storage">存储（手机）</string>
@@ -202,7 +202,7 @@
     <string name="container_backup_tools">工具</string>
     <string name="container_backup_copy_list">复制列表命令</string>
     <string name="container_backup_copy_all">复制全部备份命令</string>
-    <string name="container_backup_terminal_hint">粘贴到 Podroid 终端。较新的客户机镜像包含 podroid-backup；旧镜像会自动回退到 podman export。</string>
+    <string name="container_backup_terminal_hint">粘贴到 KaliDroid 终端。较新的客户机镜像包含 podroid-backup；旧镜像会自动回退到 podman export。</string>
     <string name="container_backup_on_phone">手机上的备份</string>
     <string name="container_backup_refresh">刷新列表</string>
     <string name="container_backup_none">Downloads/Podroid/backups 中尚未找到备份归档。</string>
@@ -224,7 +224,7 @@
     <!-- AVF Hint -->
     <string name="avf_available">此设备支持 AVF (KVM)</string>
     <string name="avf_hint_needs_pc">需要 PC 上的 adb，或设备上的 Shizuku 应用进行授权。运行一次：</string>
-    <string name="avf_grant_commands">adb shell pm grant com.excp.podroid \\\n  android.permission.MANAGE_VIRTUAL_MACHINE\nadb shell pm grant com.excp.podroid \\\n  android.permission.USE_CUSTOM_VIRTUAL_MACHINE</string>
+    <string name="avf_grant_commands">adb shell pm grant org.kalidroid.app \\\n  android.permission.MANAGE_VIRTUAL_MACHINE\nadb shell pm grant org.kalidroid.app \\\n  android.permission.USE_CUSTOM_VIRTUAL_MACHINE</string>
 
     <!-- Backend fallback (#66): AVF was forced but this device can't run it -->
     <string name="backend_fallback_suffix">（AVF 不可用，正在使用 QEMU）</string>
@@ -235,7 +235,7 @@
     <string name="backend_fallback_reason_service">系统服务不可达</string>
     <string name="backend_fallback_reason_protected_only">此设备仅支持受保护虚拟机</string>
     <!-- #43: AUTO avoided AVF because the OEM build compiled out networking (isFeatureEnabled(com.android.kvm.NETWORK) == false). Standalone sentence, unlike the fragments above. -->
-    <string name="backend_fallback_reason_network">此设备的虚拟化服务关闭了网络功能，因此 Podroid 使用 QEMU 以保持虚拟机联网。</string>
+    <string name="backend_fallback_reason_network">此设备的虚拟化服务关闭了网络功能，因此 KaliDroid 使用 QEMU 以保持虚拟机联网。</string>
     <string name="backend_fallback_reason_uml_probe">此设备未通过 UML 兼容性测试。</string>
     <string name="backend_fallback_reason_uml_demoted">UML 在此设备上已停止工作，将在下次更新前保持关闭。</string>
     <!-- UML backend: VM error messages shown on Home -->
@@ -251,12 +251,12 @@
     <string name="uml_boot_timeout">UML 未能在 %1$d 秒内完成启动。</string>
     <string name="uml_probe_stage">正在此设备上测试 UML...</string>
     <string name="uml_fallback_notice">UML 在此设备上运行失败，虚拟机已改用 %1$s 重新启动。可在设置中再次尝试 UML。</string>
-    <string name="uml_tree_survived">UML 进程未能退出，为保护磁盘镜像，虚拟机未切换到其他后端重新启动。请关闭 Podroid 后重试。</string>
-    <string name="uml_backend_failed">Podroid 无法准备 UML 后端或从其切换。详情见诊断导出。请再次启动虚拟机以重试。</string>
+    <string name="uml_tree_survived">UML 进程未能退出，为保护磁盘镜像，虚拟机未切换到其他后端重新启动。请关闭 KaliDroid 后重试。</string>
+    <string name="uml_backend_failed">KaliDroid 无法准备 UML 后端或从其切换。详情见诊断导出。请再次启动虚拟机以重试。</string>
 
     <!-- Permissions -->
     <string name="permissions">权限</string>
-    <string name="permissions_description">Podroid 需要以下权限才能稳定运行虚拟机。</string>
+    <string name="permissions_description">KaliDroid 需要以下权限才能稳定运行虚拟机。</string>
     <string name="permissions_needed">需要授权</string>
     <string name="perm_notifications_title">通知</string>
     <string name="perm_notifications_why">显示虚拟机状态，并可从通知栏停止虚拟机。</string>

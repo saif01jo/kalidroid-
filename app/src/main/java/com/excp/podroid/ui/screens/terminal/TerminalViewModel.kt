@@ -304,7 +304,7 @@ class TerminalViewModel @Inject constructor(
         override fun setTerminalShellPid(session: TerminalSession, pid: Int) {}
         override fun getTerminalCursorStyle(): Int = 0
         override fun getTerminalVersionString(): String =
-            "Podroid ${com.excp.podroid.BuildConfig.VERSION_NAME}"
+            "KaliDroid ${com.excp.podroid.BuildConfig.VERSION_NAME}"
         override fun logError(tag: String?, message: String?) = LogProxy.error(tag, TAG, message)
         override fun logWarn(tag: String?, message: String?) = LogProxy.warn(tag, TAG, message)
         override fun logInfo(tag: String?, message: String?) = LogProxy.info(tag, TAG, message)

@@ -4,7 +4,7 @@
   Copyright (C) 2024-2026 Podroid contributors
 -->
 <resources>
-    <string name="app_name">Podroid</string>
+    <string name="app_name">KaliDroid</string>
 
     <!-- VM Status -->
     <string name="vm_status">VM Status</string>
@@ -56,7 +56,7 @@
     <string name="ram_label">RAM</string>
     <string name="network_label">Network</string>
     <string name="ssh_access">SSH access</string>
-    <string name="ssh_password_hint">ssh root@&lt;phone-ip&gt; -p 9922   (password: podroid)</string>
+    <string name="ssh_password_hint">ssh root@&lt;phone-ip&gt; -p 9922   (password: kalidroid)</string>
     <string name="load_balance">Load balance</string>
     <string name="load_balance_description">Automatically tune CPU, RAM, storage, and bandwidth for this device.</string>
     <string name="load_balance_resources_hint">Set automatically by load balance. Turn it off on the previous step to pick these yourself.</string>
@@ -106,7 +106,7 @@
     <string name="avf_diagnostic">AVF (pKVM) diagnostic</string>
     <string name="running_avf_diagnostic">Running AVF diagnostic…</string>
     <string name="probing_avf">Probing…</string>
-    <string name="export_diagnostic_subject">Podroid Diagnostic Log</string>
+    <string name="export_diagnostic_subject">KaliDroid Diagnostic Log</string>
     <string name="export_diagnostic_chooser">Share diagnostic log</string>
     <string name="export_diagnostic_failed">Export failed: %1$s</string>
     <string name="unknown_error">unknown error</string>
@@ -134,7 +134,7 @@
     <string name="port_forwards_count">Port forwards (%1$d)</string>
     <string name="port_forwards_clean">Clean all</string>
     <string name="port_forwards_clean_confirm_title">Remove all port forwards?</string>
-    <string name="port_forwards_clean_confirm_body">This removes all %1$d forwarding rules. Podroid\'s own forwards (SSH, display, audio) are not affected.</string>
+    <string name="port_forwards_clean_confirm_body">This removes all %1$d forwarding rules. KaliDroid\'s own forwards (SSH, display, audio) are not affected.</string>
     <string name="port_forwards_clean_confirm_btn">Remove all</string>
     <string name="none">None</string>
     <string name="active">active</string>
@@ -159,7 +159,7 @@
     <string name="status_live_hint">2 updates per second</string>
     <string name="status_chart_window">Last ~1 min</string>
     <string name="status_resource_phone">Phone</string>
-    <string name="status_resource_vm">Podroid VM</string>
+    <string name="status_resource_vm">KaliDroid VM</string>
     <string name="status_metric_phone_cpu">CPU (average)</string>
     <string name="status_metric_phone_ram">Memory (phone)</string>
     <string name="status_metric_phone_storage">Storage (phone)</string>
@@ -202,7 +202,7 @@
     <string name="container_backup_tools">Tools</string>
     <string name="container_backup_copy_list">Copy list command</string>
     <string name="container_backup_copy_all">Copy backup-all command</string>
-    <string name="container_backup_terminal_hint">Paste into the Podroid terminal. podroid-backup is included in newer guest images; older images fall back to podman export automatically.</string>
+    <string name="container_backup_terminal_hint">Paste into the KaliDroid terminal. podroid-backup is included in newer guest images; older images fall back to podman export automatically.</string>
     <string name="container_backup_on_phone">Backups on phone</string>
     <string name="container_backup_refresh">Refresh list</string>
     <string name="container_backup_none">No backup archives found in Downloads/Podroid/backups yet.</string>
@@ -224,7 +224,7 @@
     <!-- AVF Hint -->
     <string name="avf_available">AVF (KVM) available on this device</string>
     <string name="avf_hint_needs_pc">Needs a PC with adb, or the Shizuku app for on-device grant. Run once:</string>
-    <string name="avf_grant_commands">adb shell pm grant com.excp.podroid \\\n  android.permission.MANAGE_VIRTUAL_MACHINE\nadb shell pm grant com.excp.podroid \\\n  android.permission.USE_CUSTOM_VIRTUAL_MACHINE</string>
+    <string name="avf_grant_commands">adb shell pm grant org.kalidroid.app \\\n  android.permission.MANAGE_VIRTUAL_MACHINE\nadb shell pm grant org.kalidroid.app \\\n  android.permission.USE_CUSTOM_VIRTUAL_MACHINE</string>
 
     <!-- Backend fallback (#66): AVF was forced but this device can't run it -->
     <string name="backend_fallback_suffix">" - AVF unavailable, running QEMU"</string>
@@ -235,7 +235,7 @@
     <string name="backend_fallback_reason_service">the system service is unreachable</string>
     <string name="backend_fallback_reason_protected_only">this device only supports protected virtual machines</string>
     <!-- #43: AUTO avoided AVF because the OEM build compiled out networking (isFeatureEnabled(com.android.kvm.NETWORK) == false). Standalone sentence, unlike the fragments above. -->
-    <string name="backend_fallback_reason_network">This device\'s virtualization service has networking turned off, so Podroid uses QEMU to keep the VM online.</string>
+    <string name="backend_fallback_reason_network">This device\'s virtualization service has networking turned off, so KaliDroid uses QEMU to keep the VM online.</string>
     <string name="backend_fallback_reason_uml_probe">UML did not pass its compatibility test on this device.</string>
     <string name="backend_fallback_reason_uml_demoted">UML stopped working on this device and was switched off until the next update.</string>
     <!-- UML backend: VM error messages shown on Home -->
@@ -251,12 +251,12 @@
     <string name="uml_boot_timeout">UML did not finish booting within %1$d s.</string>
     <string name="uml_probe_stage">Testing UML on this device...</string>
     <string name="uml_fallback_notice">UML failed on this device, so the VM was restarted on %1$s. Settings can try UML again.</string>
-    <string name="uml_tree_survived">UML processes did not exit, so the VM was not restarted on another backend to protect the disk image. Close Podroid and try again.</string>
-    <string name="uml_backend_failed">Podroid could not prepare the UML backend or switch away from it. Details are in the Diagnostics export. Start the VM again to retry.</string>
+    <string name="uml_tree_survived">UML processes did not exit, so the VM was not restarted on another backend to protect the disk image. Close KaliDroid and try again.</string>
+    <string name="uml_backend_failed">KaliDroid could not prepare the UML backend or switch away from it. Details are in the Diagnostics export. Start the VM again to retry.</string>
 
     <!-- Permissions -->
     <string name="permissions">Permissions</string>
-    <string name="permissions_description">Podroid needs these to run the VM reliably.</string>
+    <string name="permissions_description">KaliDroid needs these to run the VM reliably.</string>
     <string name="permissions_needed">Permissions needed</string>
     <string name="perm_notifications_title">Notifications</string>
     <string name="perm_notifications_why">Shows the VM\'s state and lets you stop it from the notification shade.</string>

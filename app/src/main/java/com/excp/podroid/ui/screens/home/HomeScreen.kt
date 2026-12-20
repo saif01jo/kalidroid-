@@ -590,7 +590,7 @@ private fun HomeDataSection(
         PodroidListRow(label = stringResource(R.string.backend), value = backendText, mono = true)
         PodroidListRow(
             label = stringResource(R.string.ssh),
-            value = if (meta.sshEnabled) ":${PodroidService.SSH_HOST_PORT} · podroid" else stringResource(R.string.off),
+            value = if (meta.sshEnabled) ":${PodroidService.SSH_HOST_PORT} · kalidroid" else stringResource(R.string.off),
             mono = meta.sshEnabled,
         )
         PodroidListRow(

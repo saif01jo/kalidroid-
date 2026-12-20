@@ -204,7 +204,7 @@ deploy_apk() {
 }
 
 run_boot_test() {
-    local pkg="com.excp.podroid.debug"
+    local pkg="org.kalidroid.app.debug"
     local activity="com.excp.podroid.MainActivity"
     local timeout=60
     

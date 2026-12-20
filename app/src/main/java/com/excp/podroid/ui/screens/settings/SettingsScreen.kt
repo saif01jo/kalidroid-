@@ -637,7 +637,7 @@ private fun AboutSection(
     val uriHandler = LocalUriHandler.current
     PodroidGhostButton(
         text = stringResource(R.string.documentation),
-        onClick = { uriHandler.openUri("https://extv.github.io/Podroid/guide/") },
+        onClick = { uriHandler.openUri("https://github.com/saif01jo/kalidroid-") },
     )
     Spacer(Modifier.height(PodroidTokens.Spacing.SM))
     PodroidGhostButton(

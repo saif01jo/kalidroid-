@@ -37,7 +37,7 @@ object AvfCapabilities {
         capabilities and CAPABILITY_NON_PROTECTED_VM != 0 -> ProtectedVmChoice.NonProtected
         capabilities and CAPABILITY_PROTECTED_VM != 0 -> ProtectedVmChoice.Unsupported(
             "This device's hypervisor only supports protected VMs; AVF can't run " +
-                "Podroid's custom Linux image here. Falling back to QEMU."
+                "KaliDroid's custom Linux image here. Falling back to QEMU."
         )
         else -> ProtectedVmChoice.Unknown
     }

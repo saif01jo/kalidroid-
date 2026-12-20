@@ -465,7 +465,7 @@ class PodroidService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Podroid Service",
+            "KaliDroid Service",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = "Shows the status of the Podman VM"
@@ -496,7 +496,7 @@ class PodroidService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Podroid")
+            .setContentTitle("KaliDroid")
             .setSmallIcon(R.drawable.ic_vm_notification)
             .setContentIntent(openIntent)
             .setOngoing(true)

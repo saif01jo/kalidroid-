@@ -450,7 +450,7 @@ class SettingsViewModel @Inject constructor(
         val rules = runCatching { portForwardRepository.getRulesSnapshot() }.getOrDefault(emptyList())
 
         buildString {
-            appendLine("=== Podroid Diagnostic Log ===")
+            appendLine("=== KaliDroid Diagnostic Log ===")
             appendLine("Generated: $timestamp")
             appendLine()
 

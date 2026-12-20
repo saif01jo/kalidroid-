@@ -111,7 +111,7 @@ class TerminalAppearanceStore @Inject constructor(
                 readTimeout = 8000
                 setRequestProperty(
                     "User-Agent",
-                    "Podroid/${com.excp.podroid.BuildConfig.VERSION_NAME}"
+                    "KaliDroid/${com.excp.podroid.BuildConfig.VERSION_NAME}"
                 )
             }
             try {

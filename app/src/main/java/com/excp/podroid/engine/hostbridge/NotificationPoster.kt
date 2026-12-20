@@ -77,7 +77,7 @@ class AndroidNotificationPoster @Inject constructor(
             else -> NotificationCompat.PRIORITY_DEFAULT
         }
         val n = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle(title ?: "Podroid")
+            .setContentTitle(title ?: "KaliDroid")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSmallIcon(R.drawable.ic_vm_notification)
