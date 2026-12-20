@@ -58,6 +58,14 @@ jobs:
       - name: Point build scripts at the NDK
         run: echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
+      # The guest rootfs/kernel stages build linux/arm64 Docker images
+      # on an x86_64 runner; without binfmt emulation they die with
+      # "exec /bin/sh: exec format error" (first CI run, 2026-12-20).
+      - name: Set up QEMU binfmt for arm64 Docker builds
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       # NOTE: no Docker layer cache yet — build-all.sh calls plain
       # `docker build`, so each CI run rebuilds kernel/QEMU/UML from
       # scratch (~45 min). Add buildx cache-from/to per stage later
