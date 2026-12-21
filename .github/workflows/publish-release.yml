@@ -1,0 +1,65 @@
+name: Publish KaliDroid release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+      tag:
+        required: true
+        default: 'v1.3.0-kalidroid.1'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kalidroid-release-apk
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: uml-source
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release
+        continue-on-error: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh release/
+          cat > notes.md <<'NOTES'
+          ## KaliDroid 1.3.0-kalidroid.1 — built from source
+
+          First source-built release: the app is compiled from a Podroid 1.3.0 fork and the Kali guest image is produced by the scripted `build-rootfs-kali/` pipeline (mmdebstrap from Kali's official repos), replacing the apktool-patched 1.2.9 builds.
+
+          ### What's new
+          - **Built from source** for the first time — no more patched binary.
+          - **New experimental UML backend** alongside AVF/pKVM and QEMU.
+          - **systemd guest** with native units; `systemctl` works like a real Kali machine.
+          - **OpenSSH** replaces dropbear; SSH on port 9922, login `root` / `kalidroid`.
+          - **KaliDroid identity throughout**: guide rewritten for Kali/apt/systemd, backup folder `Download/KaliDroid/backups` (legacy folder still read), `kalidroid-backup` / `kalidroid-docs` tools.
+          - **Smaller APK**: ~416 MB, down from ~550 MB.
+
+          ### ⚠️ Upgrade note — new signing key
+          The signing key of the 1.2.9 builds was lost, so this release is signed with a **new key**. Android refuses to update across signing keys:
+          1. Back up your VM data first (`podroid-backup` / `kalidroid-backup` to Downloads).
+          2. Uninstall the old KaliDroid (1.2.9).
+          3. Install this release. Backups in `Download/Podroid/backups` are still detected.
+
+          ### Verify
+          Check the APK against `SHA256SUMS` attached to this release.
+
+          Full Kali Linux Rolling (arm64) in a VM on Android, without root. Guest is minimal Kali (`kali-linux-core`); install more tools with apt. Based on [Podroid](https://github.com/ExTV/Podroid) (GPLv2); UML kernel source tarball attached per GPL.
+          NOTES
+          gh release create "${{ inputs.tag }}" release/* \
+            --repo "${{ github.repository }}" \
+            --title "KaliDroid 1.3.0-kalidroid.1" \
+            --notes-file notes.md
