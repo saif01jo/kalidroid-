@@ -1,0 +1,14 @@
+[Unit]
+Description=KaliDroid terminal resize daemon
+After=podroid-bootstrap.service
+Requires=podroid-bootstrap.service
+Before=podroid-ready.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/podroid-resize
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

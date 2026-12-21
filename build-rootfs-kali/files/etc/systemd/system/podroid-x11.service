@@ -1,0 +1,14 @@
+[Unit]
+Description=KaliDroid X11 server (Xvnc + pulseaudio) for in-app viewer
+After=podroid-bootstrap.service podroid-network.service
+Requires=podroid-bootstrap.service
+Before=podroid-ready.service
+
+[Service]
+Type=simple
+ExecStart=/bin/sh /usr/local/lib/podroid/x11.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=KaliDroid console getty on %I
+After=podroid-bootstrap.service
+# Stock getty/serial-getty units are masked in the image; this wrapper
+# picks hvc0 vs ttyS0 from podroid.tty= like the Alpine inittab did.
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/podroid-getty %I
+Restart=always
+RestartSec=1
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/%I
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=multi-user.target

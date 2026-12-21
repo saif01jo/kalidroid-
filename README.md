@@ -11,11 +11,7 @@
   </p>
 </div>
 
-> **بالعربي:** KaliDroid بشغّل Kali Linux كامل على أندرويد بدون روت، ومش عن طريق Termux أو PRoot. التطبيق نسخة معدّلة غير رسمية من Podroid، وبيشغّل Kali داخل آلة افتراضية باستخدام AVF/pKVM إذا الجهاز بدعمها، أو QEMU إذا ما بدعمها. المشروع لسا تجريبي، فجرّبه على مسؤوليتك وبلّغ عن أي مشكلة من صفحة Issues.
-
-KaliDroid is an unofficial Kali Linux build of [Podroid](https://github.com/ExTV/Podroid).
-**This is a modified fork, not the official app.** It is not affiliated with or
-supported by the Podroid author, Kali Linux, or Offensive Security.
+> **بالعربي:** KaliDroid بشغّل Kali Linux كامل على أندرويد بدون روت، ومش عن طريق Termux أو PRoot. التطبيق مبني من السورس، وبيشغّل كالي داخل آلة افتراضية حقيقية باستخدام AVF/pKVM إذا الجهاز بدعمها، أو QEMU، أو محرك UML التجريبي. يعني برامج الكالي بتشتغل كأنها على جهاز حقيقي، مع SSH ومشاركة ملفات وتكامل USB لاختبار الواي فاي.
 
 ## Screenshots
 
@@ -23,24 +19,134 @@ supported by the Podroid author, Kali Linux, or Offensive Security.
 |---|---|
 | <img src="login.jpg" width="360" alt="KaliDroid login screen"> | <img src="fastfetch.jpg" width="360" alt="KaliDroid fastfetch output"> |
 
+KaliDroid is an unofficial Kali Linux build of [Podroid](https://github.com/ExTV/Podroid).
+**This is a modified fork, not the official app.** It is not affiliated with or
+supported by the Podroid author, Kali Linux, or Offensive Security.
+
+## What's new in 1.3.0 — built from source
+
+Up to `1.2.9-kalidroid.7`, KaliDroid was a patched rebuild of an upstream
+binary APK (apktool + modification scripts, kept in this repository for
+transparency). **Starting with 1.3.0, KaliDroid is built entirely from
+source**: the app is compiled from a fork of the Podroid 1.3.0 codebase, and
+the Kali guest image is produced by a documented, reproducible build script
+instead of a hand-made rootfs.
+
+### What's new in this release (1.3.0-kalidroid.1)
+
+- **Built from source** for the first time — no more patched binary.
+- **New UML backend** (experimental): run Kali on devices without
+  hardware virtualization.
+- **systemd guest**: proper service management with `systemctl`.
+- **OpenSSH** replaces dropbear; SSH stays on port 9922.
+- **Scripted, reproducible Kali image** built from Kali's official repos.
+- **KaliDroid identity everywhere**: guide, backup folder
+  (`Download/KaliDroid/backups`), and `kalidroid-backup`/`kalidroid-docs`
+  tools; no leftover Alpine/Podroid branding in the UI.
+- **Smaller APK**: ~437 MB, down from ~550 MB.
+- **New signing key** — uninstall 1.2.9 builds first (back up your VM).
+
+| | 1.2.9-kalidroid.7 (old) | 1.3.0-kalidroid.1 (new) |
+|---|---|---|
+| Build method | apktool-patched upstream binary | **Compiled from source** (Gradle + CI) |
+| Guest image | Hand-built Kali squashfs, undocumented recipe | **Scripted build** (`build-rootfs-kali/`, mmdebstrap from Kali's official repos) |
+| Guest init | Mixed/legacy service setup | **systemd** with native units for every KaliDroid service |
+| Backends | AVF/pKVM, QEMU | AVF/pKVM, QEMU, **+ experimental UML** (no virtualization hardware needed) |
+| SSH server | dropbear | **OpenSSH** |
+| Default password | `kalidroid` | `kalidroid` |
+| Backup folder | `Download/Podroid/backups` | **`Download/KaliDroid/backups`** (old folder still read) |
+| Guest tools | `podroid-backup`, `podroid-docs` | **`kalidroid-backup`, `kalidroid-docs`** |
+| In-app guide | Alpine/apk documentation | **Rewritten for Kali/apt/systemd** |
+| APK size | ~550 MB | **~437 MB** |
+| Signing key | Lost — cannot be reused | **New release key** (see upgrade note below) |
+
+### Engineering highlights
+
+- **Reproducible guest build**: `build-rootfs-kali/` bootstraps Kali Rolling
+  (arm64) with `mmdebstrap` from Kali's official archive, pinned to the Kali
+  archive keyring, then layers the KaliDroid guest contract on top: systemd
+  units, OpenSSH, Podman/Docker/LXC, `kali-linux-core`, VNC + PulseAudio for
+  the X11 viewer, and the `kalidroid-*` helper tools. Anyone can rebuild the
+  exact guest image from this repository.
+- **Contract-preserving port**: the guest keeps the host↔guest contract
+  (console readiness markers, persistent ext4 overlay over a read-only
+  squashfs, versioned migrations, SSH on guest :22 → host 9922) while
+  replacing the Alpine/OpenRC internals with Kali/systemd equivalents.
+- **CI builds**: GitHub Actions builds the kernel + initramfs and the Kali
+  rootfs on native arm64 runners, cross-compiles QEMU and UML, runs the unit
+  tests, and assembles the APK — no hand-patched binaries anymore.
+- **Verified on device**: 1.3.0 boots to a Kali Rolling terminal on an
+  HONOR 400 Pro (QEMU backend), with `root@kalidroid` login and fastfetch
+  reporting Kali GNU/Linux Rolling aarch64.
+
+> **Upgrade note (important):** the signing key of the 1.2.9 builds was
+> lost, so 1.3.0 is signed with a **new key**. Android refuses to update
+> across signing keys: back up your VM data first (`kalidroid-backup` /
+> `podroid-backup` to Downloads), uninstall the old KaliDroid, then install
+> 1.3.0. Your backups in `Download/Podroid/backups` are still detected.
+
+## System features
+
+Inside the VM you get a real Kali Linux system, not a stripped-down shell:
+
+- **Full Kali Rolling userspace** (arm64) with `kali-linux-core`
+  preinstalled and the complete Kali archive available through apt —
+  `apt install kali-linux-default` or any individual tool, persisted
+  across reboots in the VM overlay.
+- **systemd as PID 1**, with native units for SSH, networking, downloads
+  sharing, X11, backups, and first-boot setup. `systemctl` works the way
+  it does on a real Kali machine.
+- **Real kernel, real isolation**: the guest runs its own Linux kernel in a
+  virtual machine (AVF/pKVM or QEMU) or under User-Mode Linux — Kali tools
+  that need raw sockets, packet capture, or kernel features behave like
+  they do on hardware, unlike Termux/PRoot environments.
+- **USB passthrough** (QEMU/AVF backends): attach a USB Wi-Fi adapter or
+  other hardware and use it from inside Kali for wireless testing.
+- **OpenSSH server** on host port 9922, plus configurable TCP/UDP port
+  forwarding into the guest.
+- **Containers inside the guest**: Podman, Docker, and LXC are preinstalled.
+- **X11 desktop viewer** with sound (PulseAudio): install a desktop such
+  as Xfce with apt and use it from the app.
+- **Downloads sharing**: the phone's Downloads folder is visible inside
+  Kali, so files move between Android and the guest without cables.
+- **Persistent overlay**: the rootfs is a read-only squashfs with a
+  writable ext4 overlay — your installed tools, users, and files survive
+  reboots and app updates, and versioned migrations upgrade the guest
+  in place.
+- **Backup and restore**: snapshot the whole VM to
+  `Download/KaliDroid/backups` with `kalidroid-backup` and restore it on
+  any install.
+- **Offline guide**: `kalidroid-docs` serves the full user guide from
+  inside the guest, no internet needed.
+
 ## Highlights
 
-- Full Kali Linux ARM64 guest using a squashfs rootfs, with a real kernel and
-  complete userspace inside a virtual machine.
-- No root required.
-- AVF/pKVM backend when the device supports it, with automatic QEMU fallback.
+- Full Kali Linux ARM64 guest (Kali Rolling) using a squashfs rootfs, with a
+  real kernel and complete userspace inside a virtual machine — not Termux,
+  not PRoot, no chroot hacks.
+- No root required. Run Kali's toolset as if on a real machine.
+- Three backends: AVF/pKVM hardware virtualization when the device supports
+  it, QEMU emulation as the universal fallback, and an experimental UML
+  (User-Mode Linux) backend for devices without virtualization support.
+- USB passthrough on the QEMU/AVF backends — plug in a Wi-Fi adapter and test
+  wireless security from inside Kali.
+- SSH on port 9922, TCP/UDP port forwarding, Downloads folder sharing, X11
+  desktop viewer with sound, and container support (Podman, Docker, LXC)
+  inside the guest.
+- Backup/restore of the whole VM to `Download/KaliDroid/backups`.
 - Separate application ID (`org.kalidroid.app`), so it can coexist with the
   official Podroid app.
 - In-app update checks point to this repository's releases.
-- Terminal, port forwarding, and USB passthrough come from upstream Podroid.
+- KaliDroid identity throughout: launcher icon, notifications, in-app guide,
+  guest banner, hostname, and helper tools.
 
 ## Requirements
 
 | Item | Requirement |
 |---|---|
 | Package | `org.kalidroid.app` |
-| Current version | 1.2.9-kalidroid.7 (40) |
-| Guest | Kali Linux, ARM64 squashfs rootfs |
+| Current version | 1.3.0-kalidroid.1 (41) |
+| Guest | Kali Linux Rolling, ARM64 squashfs rootfs, systemd |
 | Android | 8.0 (API 26) or newer |
 | Architecture | arm64-v8a only |
 | Free storage | At least 2 GB for first boot |
@@ -48,24 +154,23 @@ supported by the Podroid author, Kali Linux, or Offensive Security.
 
 ## Status
 
-Experimental. The APK is a patched rebuild of an upstream binary release; it is
-not built from upstream sources. It may therefore lag behind upstream Podroid
-and may contain bugs that the official app does not.
-
-Booting has been confirmed on an Android 16 (API 36) arm64 device using the
-QEMU backend. Reports from other devices are welcome, especially when they
-include the device model, Android version, and backend used.
+Experimental, but no longer a patched binary: 1.3.0 is compiled from source
+and the guest image is script-built and reproducible. Booting has been
+confirmed on an HONOR 400 Pro using the QEMU backend. AVF/pKVM needs a
+device with virtualization support (Pixel-class); the UML backend is
+experimental. Reports from other devices are welcome, especially with the
+device model, Android version, and backend used.
 
 ## Install
 
 1. Download the APK from [Releases](../../releases/latest).
 2. Optionally verify it against [SHA256SUMS](SHA256SUMS).
-3. Uninstall any KaliDroid build signed with a different key first. Android
-   refuses to update across signing keys. The official Podroid uses a
-   different application ID, so it can stay installed.
+3. Uninstall any KaliDroid build signed with a different key first (this
+   includes all 1.2.9 builds). Back up your VM data before uninstalling.
+   The official Podroid uses a different application ID, so it can stay
+   installed.
 4. Open the app and grant the permissions it asks for.
-5. Keep the app in the foreground during first boot. It extracts the roughly
-   450 MB rootfs to app storage, so make sure at least 2 GB is free.
+5. Keep the app in the foreground during first boot.
 
 If you use the **AVF (pKVM)** backend, Android requires a one-time grant per
 install. The app shows the exact command, or you can use Shizuku:
@@ -86,80 +191,66 @@ Username: root
 Password: kalidroid
 ```
 
-SSH uses port 9922 with the same password. Change the password immediately
-with `passwd`, especially before exposing the virtual machine to your network.
-You can also create a regular user:
+SSH uses port 9922 with the same password:
+
+```sh
+ssh root@<phone-ip> -p 9922        # password: kalidroid
+```
+
+Change the password immediately with `passwd`, especially before exposing
+the virtual machine to your network. You can also create a regular user:
 
 ```sh
 adduser <name>
 usermod -aG sudo <name>
 ```
 
+Install more Kali tools inside the guest with apt, for example
+`apt update && apt install kali-linux-default`. The guest is a minimal
+Kali installation (`kali-linux-core`) to keep the APK size down; everything
+you install persists in the VM overlay.
+
 ## Differences from Podroid
 
-- Kali Linux guest instead of Alpine.
+- Kali Linux Rolling guest (systemd, apt, OpenSSH) instead of Alpine
+  (OpenRC, apk, dropbear).
+- Guest image built by `build-rootfs-kali/` in this repository, not shipped
+  as an opaque binary.
 - Guest hostname `kalidroid`, KaliDroid login banner, and default root
   password `kalidroid` instead of upstream's `podroid`.
 - New application ID (`org.kalidroid.app`) so it does not overwrite Podroid.
-- In-app update checks point at this repository's releases, so the app does
-  not offer an official Alpine build.
-- Help and bug-report links point to this repository.
-- Launcher name, notification channel, and About text say KaliDroid.
-- Kali-inspired launcher icon generated by [`gen_icon.py`](gen_icon.py).
+- In-app update checks, help, and bug-report links point to this repository.
+- Launcher name, icon, notification channel, About text, in-app guide, and
+  backup folder (`Download/KaliDroid/backups`) carry the KaliDroid identity.
+- Guest helper tools are exposed as `kalidroid-backup` and `kalidroid-docs`.
 
-Everything else, including the VM engine, QEMU/AVF backends, terminal, port
-forwarding, and USB passthrough, is upstream Podroid code. Guest-side helper
-names such as `podroid-getty`, `podroid-backup`, the `podroid-*.service`
-units, `/var/backups/podroid`, and `Download/Podroid/backups` are intentionally
-left unchanged because the app talks to them by name.
+The VM engine itself — QEMU/AVF/UML backends, terminal, port forwarding, USB
+passthrough — is upstream Podroid code, credited below. A few internal,
+invisible identifiers (log tags, internal file paths) keep their upstream
+names to avoid breaking the host↔guest contract.
+
+## Building from source
+
+The full source is in this repository. The build needs Docker, JDK 17+,
+Android SDK platform 36, and NDK r27c; guest stages (kernel, initramfs, Kali
+rootfs) build on arm64, native stages (QEMU, UML) cross-compile from x86.
+CI (`.github/workflows/`) runs the same pipeline on GitHub Actions. The Kali
+guest recipe lives in `build-rootfs-kali/` with its design notes in
+`docs/kalidroid-rootfs-design.md`.
+
+The historical apktool patch scripts (`legacy-1.2.9/apply.py` … `apply7.py`,
+`changes.diff`, `patch_fgs.py`) remain in the repository as the record of
+how the 1.2.9 builds were made; they are no longer used.
 
 ## Known issues and notes
 
-- First boot is slow because it extracts the roughly 450 MB rootfs once. Keep
-  the app in the foreground until the console appears.
-- The signing key is not the upstream key. Uninstall any KaliDroid build
-  signed with a different key before installing another build.
+- First boot takes longer (rootfs extraction + SSH host key generation).
+  Keep the app in the foreground until the console appears.
+- 1.3.0 uses a new signing key; see the upgrade note above.
 - AVF/pKVM availability depends on the device and Android build. QEMU is the
-  fallback when AVF is unavailable or its permissions have not been granted.
-
-The three startup crashes found in early builds were fixed in
-`1.2.9-kalidroid.5`:
-
-1. **`foregroundServiceType` dropped by apktool.** The service declares
-   `specialUse` (`0x40000000`); apktool 2.7 rebuilt it as `0`, and Android 14+
-   threw `MissingForegroundServiceTypeException`. [`patch_fgs.py`](patch_fgs.py)
-   restores the value in the compiled manifest after every build.
-2. **Renamed broadcast actions broke R8 switches.** R8 compiles
-   `when (action)` blocks into `switch (action.hashCode())` with the hash baked
-   in (`com.excp.podroid.action.START` = `0x48aa4b9c`). Renaming the literals
-   made every branch miss, so `startForeground()` was never called and Android
-   killed the process with `ForegroundServiceDidNotStartInTimeException`. The
-   action strings are internal identifiers and are **not** rebranded.
-3. **Compressed assets.** `AssetManager.openFd()` only works on stored assets;
-   apktool compressed the squashfs, so the app could not read the expected
-   size and re-extracted the 450 MB rootfs on every launch. The large assets
-   are now stored with `doNotCompress` in `apktool.yml`.
-
-## How this build was made
-
-The APK is a patched rebuild of the upstream release, not compiled from
-source. The modification scripts and diff are kept in this repository for
-transparency:
-
-- [`changes.diff`](changes.diff): modifications against a fresh decode of the
-  base APK.
-- [`apply.py`](apply.py), [`apply2.py`](apply2.py), [`apply3.py`](apply3.py),
-  [`apply4.py`](apply4.py), [`apply5.py`](apply5.py), [`apply6.py`](apply6.py),
-  and [`apply7.py`](apply7.py): scripts that apply the changes in order. Later
-  scripts deliberately undo parts of earlier ones.
-- [`gen_icon.py`](gen_icon.py): generates the Kali dragon launcher icon at
-  every density. It requires Pillow.
-- [`CrashLog.smali`](CrashLog.smali): diagnostic crash and breadcrumb recorder
-  that writes to `files/console.log`. It is installed by `apply4.py` and
-  removed again by `apply6.py` for release.
-- [`patch_fgs.py`](patch_fgs.py): post-build step that restores
-  `foregroundServiceType=specialUse` in the compiled manifest.
-- [`mkdiff.py`](mkdiff.py): regenerates `changes.diff`.
+  fallback; UML is experimental and has no USB passthrough.
+- The guest is minimal Kali (`kali-linux-core`); install tool metapackages
+  with apt as needed.
 
 ## Reporting bugs
 
@@ -170,21 +261,18 @@ A useful bug report includes:
 
 - Device model and Android version.
 - KaliDroid version.
-- Backend used: AVF/pKVM or QEMU.
+- Backend used: AVF/pKVM, QEMU, or UML.
 - What you expected, what happened, and the exact error message.
 - Relevant logs or screenshots, with personal information removed.
 
-## License
+## License and credits
 
-Podroid is licensed under the **GNU GPL v2**. This fork is distributed under
-the same license. The corresponding source is the upstream Podroid source plus
-the modifications in [`changes.diff`](changes.diff) and the scripts in this
-repository, applied to a decoded copy of the upstream APK.
+Podroid is licensed under the **GNU GPL v2**; KaliDroid is distributed under
+the same license, with full corresponding source in this repository. Kali
+Linux is a trademark of **Offensive Security**; this is an unofficial fork,
+not endorsed by Offensive Security, and the Kali dragon mark is used only
+to show that the guest system is Kali Linux.
 
-If you redistribute an APK built from this repository, you must also make the
-source available and keep the GPLv2 text and original copyright notices.
-
-The Kali dragon logo is a trademark of **Offensive Security** and is not part
-of the GPL grant. This is an unofficial fork; the mark is used only to show
-that the guest system is Kali Linux, and the project is not endorsed by
-Offensive Security.
+Built on [Podroid](https://github.com/ExTV/Podroid) by ExTV — the VM engine,
+backends, and terminal are upstream work. KaliDroid adds the Kali guest, the
+source-build pipeline, and the KaliDroid identity.

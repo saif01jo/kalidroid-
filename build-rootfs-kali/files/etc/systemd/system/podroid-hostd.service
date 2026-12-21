@@ -1,0 +1,16 @@
+[Unit]
+Description=KaliDroid guest -> Android host bridge (notify/forward)
+After=podroid-bootstrap.service
+Requires=podroid-bootstrap.service
+Before=podroid-ready.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/podroid-hostd
+Restart=on-failure
+RestartSec=2
+StandardOutput=append:/var/log/podroid-hostd.log
+StandardError=append:/var/log/podroid-hostd.log
+
+[Install]
+WantedBy=multi-user.target

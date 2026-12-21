@@ -1,0 +1,17 @@
+[Unit]
+Description=KaliDroid vsock control + port forwarding agent (AVF only)
+ConditionKernelCommandLine=podroid.backend=avf
+After=podroid-bootstrap.service
+Requires=podroid-bootstrap.service
+Before=podroid-ready.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/podroid-vsock-agent
+Restart=on-failure
+RestartSec=2
+StandardOutput=append:/var/log/podroid-vsock-agent.log
+StandardError=append:/var/log/podroid-vsock-agent.log
+
+[Install]
+WantedBy=multi-user.target

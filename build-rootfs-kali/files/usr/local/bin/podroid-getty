@@ -1,0 +1,22 @@
+#!/bin/sh
+# Kali/Debian version of build-rootfs/files/usr/local/bin/podroid-getty.
+# systemd runs podroid-getty@hvc0 and podroid-getty@ttyS0; the wrapper
+# picks the right one at boot via the kernel cmdline marker:
+#   podroid.tty=hvc0   QEMU/TCG and AVF/pKVM (virtio-console)
+#   podroid.tty=ttyS0  UML
+# Absent marker defaults to hvc0 (QEMU's historical setup).
+TTY="$1"
+WANT=$(sed -n 's/.*podroid\.tty=\([a-zA-Z0-9]*\).*/\1/p' /proc/cmdline)
+[ -z "$WANT" ] && WANT=hvc0
+
+if [ "$TTY" = "$WANT" ]; then
+    # Clear the tty before the login prompt (see Alpine version: on AVF
+    # the console is this same hvc0, markers already consumed).
+    printf '\033[3J\033[2J\033[H' > "/dev/$TTY" 2>/dev/null
+    # Debian util-linux agetty; -L local line, -l login program.
+    exec /sbin/agetty -L -l /usr/local/bin/podroid-login 115200 "$TTY" xterm-256color
+fi
+
+# Wrong tty for this backend. Sleep instead of exiting so systemd
+# (Restart=always) doesn't spin us; the unit stays parked until shutdown.
+exec sleep 2147483647
