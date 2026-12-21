@@ -55,8 +55,9 @@ jobs:
         if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh initramfs
 
+      # Rootfs always rebuilds (guest changes land here); reuse only
+      # skips the kernel build, whose assets were downloaded above.
       - name: Build rootfs (Kali guest, phase 3)
-        if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh rootfs-kali
 
       - name: Upload guest assets
