@@ -19,7 +19,7 @@ All notable changes to KaliDroid are documented here.
 - KaliDroid identity throughout: in-app guide rewritten for Kali/apt/systemd,
   backup folder `Download/KaliDroid/backups` (legacy folder still read),
   `kalidroid-backup` / `kalidroid-docs` guest tools.
-- APK size down to ~437 MB from ~550 MB.
+- APK size down to ~417 MB from ~550 MB.
 - **New signing key** (the 1.2.9 key was lost): back up your VM, uninstall
   1.2.9 builds, then install 1.3.0.
 - Historical apktool patch scripts archived under `legacy-1.2.9/`.

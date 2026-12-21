@@ -43,7 +43,7 @@ instead of a hand-made rootfs.
 - **KaliDroid identity everywhere**: guide, backup folder
   (`Download/KaliDroid/backups`), and `kalidroid-backup`/`kalidroid-docs`
   tools; no leftover Alpine/Podroid branding in the UI.
-- **Smaller APK**: ~437 MB, down from ~550 MB.
+- **Smaller APK**: ~417 MB, down from ~550 MB.
 - **New signing key** — uninstall 1.2.9 builds first (back up your VM).
 
 | | 1.2.9-kalidroid.7 (old) | 1.3.0-kalidroid.1 (new) |
@@ -57,7 +57,7 @@ instead of a hand-made rootfs.
 | Backup folder | `Download/Podroid/backups` | **`Download/KaliDroid/backups`** (old folder still read) |
 | Guest tools | `podroid-backup`, `podroid-docs` | **`kalidroid-backup`, `kalidroid-docs`** |
 | In-app guide | Alpine/apk documentation | **Rewritten for Kali/apt/systemd** |
-| APK size | ~550 MB | **~437 MB** |
+| APK size | ~550 MB | **~417 MB** |
 | Signing key | Lost — cannot be reused | **New release key** (see upgrade note below) |
 
 ### Engineering highlights
