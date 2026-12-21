@@ -1,0 +1,11 @@
+[Unit]
+Description=KaliDroid VM ready marker (consumed by Android boot detector)
+After=podroid-network.service ssh.service podroid-x11.service podroid-hostd.service podroid-vsock.service podroid-downloads.service podroid-resize.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/lib/podroid/ready.sh
+
+[Install]
+WantedBy=multi-user.target

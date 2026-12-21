@@ -1,0 +1,47 @@
+#!/bin/sh
+# Reads "RESIZE rows cols" lines from /dev/hvc1 (ctrl.sock) and applies
+# them to /dev/hvc0 via stty. The Android side's libpodroid-bridge
+# debounces SIGWINCH bursts and emits one line per stable size.
+#
+# Also writes the last-known size to /run/term_size so podroid-login
+# can restore it after each getty respawn (virtio-console resets winsize
+# to 0x0 every time the line is reopened).
+#
+# No `set -e`: this is a long-lived `while read` daemon. A transient stty
+# failure (e.g. /dev/hvc0 momentarily unavailable during a getty respawn)
+# or a tmpfs write hiccup must not terminate the daemon for the rest of
+# the VM's life; start-stop-daemon --background won't respawn it.
+
+# Channels: QEMU/AVF use hvc1 (resize) -> hvc0 (terminal). UML uses ttyS1 -> ttyS0.
+RESIZE_DEV=/dev/hvc1
+TERM_DEV=/dev/hvc0
+if grep -q 'podroid\.backend=uml' /proc/cmdline 2>/dev/null; then
+    RESIZE_DEV=/dev/ttyS1
+    TERM_DEV=/dev/ttyS0
+fi
+
+# Wait for the virtio-console node to appear (timing varies)
+for _i in $(seq 1 30); do
+    [ -c "$RESIZE_DEV" ] && break
+    sleep 1
+done
+[ -c "$RESIZE_DEV" ] || exit 0
+
+# A UML serial line is a cooked tty by default (echo on, CR translation); make
+# it a clean byte pipe before reading. Not done on hvc1 to keep that path as-is.
+[ "$RESIZE_DEV" = /dev/ttyS1 ] && stty raw -echo <"$RESIZE_DEV" 2>/dev/null
+
+while IFS= read -r _line; do
+    case "$_line" in
+        RESIZE\ *)
+            set -- $_line
+            # Reject empty / non-numeric / zero rows or cols before persisting:
+            # a malformed line must not stamp junk into /run/term_size (which
+            # podroid-login reads back) or stty a 0x0 winsize onto hvc0.
+            case "$2" in ''|*[!0-9]*|0) continue;; esac
+            case "$3" in ''|*[!0-9]*|0) continue;; esac
+            stty rows "$2" cols "$3" <"$TERM_DEV" 2>/dev/null
+            printf '%s %s\n' "$2" "$3" > /run/term_size 2>/dev/null
+            ;;
+    esac
+done <"$RESIZE_DEV"

@@ -1,0 +1,14 @@
+[Unit]
+Description=KaliDroid VM bootstrap (cgroups, modules, devpts, sysctl, Downloads)
+DefaultDependencies=no
+After=local-fs.target podroid-migrate.service
+Requires=podroid-migrate.service
+Before=podroid-network.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/lib/podroid/bootstrap.sh
+
+[Install]
+WantedBy=multi-user.target

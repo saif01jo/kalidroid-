@@ -1,0 +1,65 @@
+# build-rootfs-kali/Dockerfile.rootfs-kali
+# Kali Linux ARM64 guest rootfs (phase 3). Mirrors
+# build-rootfs/Dockerfile.rootfs; see docs/kalidroid-rootfs-design.md.
+#
+# Build context is build-rootfs-kali/. build-all.sh build_rootfs_kali()
+# stages vsock-agent/, host-bridge/, overlay-normalize/ (from
+# build-rootfs/) and docs-guide/ (from docs/guide/) into the context
+# before building, the same way the Alpine build stages docs-guide.
+
+# ── Stage 1: cross-compile static helpers (musl-static aarch64) ──────
+# Identical to build-rootfs/Dockerfile.rootfs stage 1; the musl-static
+# binaries run unchanged on Kali's glibc.
+FROM --platform=linux/arm64 alpine:3.24 AS vsock-builder
+RUN apk add --no-cache musl-dev gcc make linux-headers
+WORKDIR /work
+COPY vsock-agent /work/vsock-agent
+RUN cd /work/vsock-agent && make CC=gcc
+COPY host-bridge /work/host-bridge
+RUN cd /work/host-bridge && make CC=gcc
+COPY overlay-normalize /work/overlay-normalize
+RUN cd /work/overlay-normalize && make CC=gcc
+
+# ── Stage 2: mmdebstrap the Kali rootfs ──────────────────────────────
+# Native arm64 on the guest CI runner (ubuntu-24.04-arm): maintainer
+# scripts run without emulation. On an x86_64 host, binfmt_misc arm64
+# must be registered on the host; qemu-user-static is installed for
+# that case but registration cannot happen inside the container.
+FROM debian:bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        mmdebstrap qemu-user-static squashfs-tools openssl \
+        ca-certificates curl libcap2-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pin the Kali archive keyring (HTTPS fetch; mmdebstrap verifies the
+# kali-rolling InRelease signature against this keyring).
+RUN curl -fsSL -o /usr/share/keyrings/kali-archive-keyring.gpg \
+        https://archive.kali.org/archive-keyring.gpg
+
+WORKDIR /work
+ARG SYSTEM_VERSION=0
+ARG ROOT_PASSWORD=podroid
+ENV SYSTEM_VERSION=${SYSTEM_VERSION}
+ENV ROOT_PASSWORD=${ROOT_PASSWORD}
+COPY files /work/files
+COPY docs-guide /work/docs-guide
+COPY build-rootfs-kali.sh /work/build-rootfs-kali.sh
+RUN chmod +x /work/build-rootfs-kali.sh && /work/build-rootfs-kali.sh
+
+# Static helpers into the assembled rootfs.
+COPY --from=vsock-builder /work/vsock-agent/podroid-vsock-agent /work/rootfs/usr/local/bin/podroid-vsock-agent
+COPY --from=vsock-builder /work/host-bridge/podroid-hostd /work/rootfs/usr/local/bin/podroid-hostd
+COPY --from=vsock-builder /work/overlay-normalize/podroid-overlay-normalize /work/rootfs/usr/local/bin/podroid-overlay-normalize
+RUN chmod 0755 /work/rootfs/usr/local/bin/podroid-vsock-agent \
+               /work/rootfs/usr/local/bin/podroid-hostd \
+               /work/rootfs/usr/local/bin/podroid-overlay-normalize
+
+# Asset name stays alpine-rootfs.squashfs (app contract). No
+# -no-xattrs: newuidmap/newgidmap file capabilities must survive.
+RUN mksquashfs /work/rootfs /work/alpine-rootfs.squashfs \
+    -comp zstd -Xcompression-level 19 -all-root -noappend \
+ && ls -lh /work/alpine-rootfs.squashfs
+
+FROM scratch AS export
+COPY --from=builder /work/alpine-rootfs.squashfs /alpine-rootfs.squashfs
