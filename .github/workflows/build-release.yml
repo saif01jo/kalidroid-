@@ -173,10 +173,14 @@ jobs:
             ndk;27.2.12479018
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
-      - name: Decode signing keystore
+      - name: Decrypt signing keystore
         env:
-          KEYSTORE_B64: ${{ secrets.KALIDROID_KEYSTORE_B64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kalidroid-release.p12"
+          STORE_PASSWORD: ${{ secrets.KALIDROID_STORE_PASSWORD }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in kalidroid-release.p12.enc \
+            -out "$RUNNER_TEMP/kalidroid-release.p12" \
+            -pass pass:"$STORE_PASSWORD"
       - name: Build release APK
         env:
           STORE_PASSWORD: ${{ secrets.KALIDROID_STORE_PASSWORD }}
