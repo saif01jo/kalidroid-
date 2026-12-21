@@ -34,7 +34,8 @@ Commands:
   all           Build everything (Kernel, Initramfs, Rootfs, QEMU, UML, APK)
   kernel        Build custom kernel only (podroid_kernel.config + Linux source)
   initramfs     Build custom kernel + Alpine VM initramfs (vmlinuz + initrd)
-  rootfs        Build Alpine rootfs squashfs (alpine-rootfs.squashfs)
+  rootfs        Build guest rootfs squashfs (Alpine; KALIDROID_GUEST=kali for Kali)
+  rootfs-kali   Build Kali Linux rootfs squashfs (same asset name)
   qemu          Build QEMU + podroid-bridge + podroid-launcher
   uml           Build UML kernels (4K/16K) + stubs + supervisor + GPL source tarball (out/)
   apk           Build the Android APK (also builds libtermux.so via Gradle NDK)
@@ -137,6 +138,31 @@ build_rootfs() {
         --output type=local,dest="${ASSETS}" \
         "${SCRIPT_DIR}/build-rootfs/"
     success "Built ${ASSETS}/alpine-rootfs.squashfs ($(du -h "${ASSETS}/alpine-rootfs.squashfs" | cut -f1)), system-version ${sysver:-0}"
+}
+
+build_rootfs_kali() {
+    log "Building Kali Linux rootfs squashfs..."
+    local sysver
+    sysver=$(grep -E '^[[:space:]]*versionCode[[:space:]]*=' "${SCRIPT_DIR}/app/build.gradle.kts" | grep -oE '[0-9]+' | head -1)
+
+    # Stage shared inputs into the Docker context (build-rootfs-kali/):
+    # docs/guide/ and the static-helper sources from build-rootfs/.
+    rm -rf "${SCRIPT_DIR}/build-rootfs-kali/docs-guide" \
+           "${SCRIPT_DIR}/build-rootfs-kali/vsock-agent" \
+           "${SCRIPT_DIR}/build-rootfs-kali/host-bridge" \
+           "${SCRIPT_DIR}/build-rootfs-kali/overlay-normalize"
+    mkdir -p "${SCRIPT_DIR}/build-rootfs-kali/docs-guide"
+    cp "${SCRIPT_DIR}/docs/guide/"*.html "${SCRIPT_DIR}/docs/guide/style.css" "${SCRIPT_DIR}/build-rootfs-kali/docs-guide/"
+    cp -a "${SCRIPT_DIR}/build-rootfs/vsock-agent" "${SCRIPT_DIR}/build-rootfs-kali/vsock-agent"
+    cp -a "${SCRIPT_DIR}/build-rootfs/host-bridge" "${SCRIPT_DIR}/build-rootfs-kali/host-bridge"
+    cp -a "${SCRIPT_DIR}/build-rootfs/overlay-normalize" "${SCRIPT_DIR}/build-rootfs-kali/overlay-normalize"
+
+    docker build -f "${SCRIPT_DIR}/build-rootfs-kali/Dockerfile.rootfs-kali" \
+        -t podroid-rootfs-kali:latest \
+        --build-arg "SYSTEM_VERSION=${sysver:-0}" \
+        --output type=local,dest="${ASSETS}" \
+        "${SCRIPT_DIR}/build-rootfs-kali/"
+    success "Built ${ASSETS}/alpine-rootfs.squashfs (Kali guest, $(du -h "${ASSETS}/alpine-rootfs.squashfs" | cut -f1)), system-version ${sysver:-0}"
 }
 
 build_qemu() {
@@ -277,7 +303,8 @@ run_boot_test() {
 case "$1" in
     kernel)    build_kernel ;;
     initramfs) build_initramfs ;;
-    rootfs)    build_rootfs ;;
+    rootfs)    if [ "${KALIDROID_GUEST:-alpine}" = "kali" ]; then build_rootfs_kali; else build_rootfs; fi ;;
+    rootfs-kali) build_rootfs_kali ;;
     qemu)      build_qemu ;;
     uml)       build_uml ;;
     apk)       build_apk ;;
@@ -293,7 +320,7 @@ case "$1" in
     clean)
         log "Cleaning up..."
         ./gradlew clean
-        docker rmi podroid-builder podroid-qemu-builder podroid-uml-builder podroid-rootfs:latest 2>/dev/null || true
+        docker rmi podroid-builder podroid-qemu-builder podroid-uml-builder podroid-rootfs:latest podroid-rootfs-kali:latest 2>/dev/null || true
         success "Cleaned."
         ;;
     *)

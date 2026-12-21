@@ -1,10 +1,9 @@
 name: Build KaliDroid (debug)
 
-# Phase 2 of the KaliDroid 1.3.0 plan: prove the Podroid 1.3.0 source
-# builds end to end (kernel + initramfs + Alpine rootfs + QEMU + UML +
-# debug APK) with the KaliDroid rebrand applied. The Kali guest rootfs
-# replaces the Alpine one in phase 3; until then this APK still boots
-# Alpine and is for build/device validation only, not release.
+# KaliDroid 1.3.0 debug build: kernel + initramfs + Kali guest rootfs
+# (phase 3, build-rootfs-kali/) + QEMU + UML + debug APK. Phase 2
+# (Alpine guest) was verified on device 2026-12-21; the Alpine rootfs
+# path remains available via ./build-all.sh rootfs.
 #
 # No signing secrets are used here: assembleDebug only. The release
 # keystore is created and wired up separately, never committed.
@@ -56,9 +55,9 @@ jobs:
         if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh initramfs
 
-      - name: Build rootfs (Alpine for now, Kali in phase 3)
+      - name: Build rootfs (Kali guest, phase 3)
         if: inputs.reuse_artifacts_from_run == ''
-        run: ./build-all.sh rootfs
+        run: ./build-all.sh rootfs-kali
 
       - name: Upload guest assets
         uses: actions/upload-artifact@v4
