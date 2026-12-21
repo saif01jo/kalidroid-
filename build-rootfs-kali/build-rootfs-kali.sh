@@ -64,7 +64,8 @@ chmod 0755 "$ROOTFS/usr/local/bin/podroid-"* \
            "$ROOTFS/usr/local/lib/podroid/"*.sh \
            "$ROOTFS/etc/podroid/migrations/"*.sh 2>/dev/null || true
 chmod 0644 "$ROOTFS/etc/podroid/forwards.conf" \
-           "$ROOTFS/etc/profile.d/"*.sh \
+           "$ROOTFS/etc/profile.d/podroid-color.sh" \
+           "$ROOTFS/etc/profile.d/podroid-x11.sh" \
            "$ROOTFS/etc/containers/storage.conf" \
            "$ROOTFS/etc/ssh/sshd_config.d/podroid.conf"
 # argv0-dispatch symlinks onto the multi-call host bridge binary
