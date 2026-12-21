@@ -39,7 +39,7 @@ RUN curl -fsSL -o /usr/share/keyrings/kali-archive-keyring.gpg \
 
 WORKDIR /work
 ARG SYSTEM_VERSION=0
-ARG ROOT_PASSWORD=podroid
+ARG ROOT_PASSWORD=kalidroid
 ENV SYSTEM_VERSION=${SYSTEM_VERSION}
 ENV ROOT_PASSWORD=${ROOT_PASSWORD}
 COPY files /work/files

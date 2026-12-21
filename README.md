@@ -55,7 +55,7 @@ curl http://<phone-ip>:8080
 podroid-forward clean                 # remove every rule you added, in one go
 
 # SSH in from your laptop (enable SSH in the setup wizard or Settings)
-ssh root@<phone-ip> -p 9922        # password: podroid
+ssh root@<phone-ip> -p 9922        # password: kalidroid
 
 # read this documentation with no network connection
 podroid-forward add 9980 9980 tcp     # forward the docs port to the phone

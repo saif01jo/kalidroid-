@@ -111,14 +111,14 @@
       <p>Tap the terminal icon from the home screen to open a full VT100 terminal connected to the VM shell. Inside the terminal, tap the monitor icon in the top bar to open the X11 viewer - needed for GUI Linux apps and desktop environments.</p>
 
       <h2>Default credentials</h2>
-      <p>The default login is <code>root</code> with password <code>podroid</code>. The terminal banner reminds you of this on every boot. To create a regular user with sudo-equivalent access:</p>
+      <p>The default login is <code>root</code> with password <code>kalidroid</code>. The terminal banner reminds you of this on every boot. To create a regular user with sudo-equivalent access:</p>
       <pre><code><span class="p">$</span> adduser -G wheel &lt;username&gt;</code></pre>
       <p>Members of <code>wheel</code> can use <code>doas</code> (and <code>sudo</code> if installed).</p>
 
       <h2>SSH from another device</h2>
       <p>With SSH enabled and both devices on the same Wi-Fi, connect from a laptop or desktop:</p>
       <pre><code><span class="p">$</span> ssh root@&lt;phone-ip&gt; -p 9922
-<span class="c"># password: podroid</span></code></pre>
+<span class="c"># password: kalidroid</span></code></pre>
       <p>Port 9922 is the default; see the <a href="networking.html">Networking &amp; ports</a> page for how SLIRP forwarding works and how to add more port rules.</p>
 
       <h2>Offline docs</h2>

@@ -13,7 +13,7 @@
 set -eu
 ROOTFS=/work/rootfs
 : "${SYSTEM_VERSION:?SYSTEM_VERSION must be set (app versionCode)}"
-ROOT_PASSWORD="${ROOT_PASSWORD:-podroid}"
+ROOT_PASSWORD="${ROOT_PASSWORD:-kalidroid}"
 
 # Package set per design doc, size-conscious, Install-Recommends off.
 # Containers: podman + docker.io + lxc included (app features/backup
@@ -92,7 +92,7 @@ printf '127.0.0.1 localhost kalidroid\n::1 localhost ip6-localhost\n' \
 cat > "$ROOTFS/etc/issue" <<'EOF'
 Welcome to KaliDroid (Kali Linux \r \m \l)
 
-  Default login:  root  /  podroid
+  Default login:  root  /  kalidroid
   Change root password:    passwd
   Create a regular user:   adduser <name> && adduser <name> sudo
                            (sudo group -> can run sudo)
@@ -100,7 +100,7 @@ Welcome to KaliDroid (Kali Linux \r \m \l)
 EOF
 cat > "$ROOTFS/etc/motd" <<'EOF'
 KaliDroid — Kali Linux in a VM on your phone.
-Default root password is "podroid"; change it with: passwd
+Default root password is "kalidroid"; change it with: passwd
 EOF
 ROOT_HASH=$(openssl passwd -6 "$ROOT_PASSWORD")
 sed -i "s|^root:[^:]*:|root:${ROOT_HASH}:|" "$ROOTFS/etc/shadow"
