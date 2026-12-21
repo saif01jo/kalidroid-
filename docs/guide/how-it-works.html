@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How it works · Podroid docs</title>
-  <meta name="description" content="Architecture of the Podroid Alpine Linux VM: kernel, OpenRC, squashfs, ext4 overlay, QEMU/AVF/UML, and how the app keeps it alive." />
+  <title>How it works · KaliDroid docs</title>
+  <meta name="description" content="Architecture of the KaliDroid Kali Linux VM: kernel, systemd, squashfs, ext4 overlay, QEMU/AVF/UML, and how the app keeps it alive." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">☰</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,13 +49,13 @@
 
     <main class="content">
       <h1>How it works</h1>
-      <p class="lead">Podroid is a real virtual machine, not a translation layer or a container trick. An Alpine Linux 3.24 guest running a custom Linux 7.3 kernel boots inside the Android app, with full process isolation and a persistent filesystem.</p>
+      <p class="lead">KaliDroid is a real virtual machine, not a translation layer or a container trick. An Kali Linux Rolling guest running a custom Linux 7.3 kernel boots inside the Android app, with full process isolation and a persistent filesystem.</p>
 
       <h2>A real VM</h2>
-      <p>When you tap "Start VM", the app launches a real hypervisor with a real aarch64 Alpine Linux guest. The guest kernel, the init system, the shell, and every process you run are all executing real ARM64 machine code inside a fully virtualized machine. There is no instruction translation of Alpine binaries, no Android kernel namespace trick, and no chroot. The guest sees a completely clean Linux environment.</p>
+      <p>When you tap "Start VM", the app launches a real hypervisor with a real aarch64 Kali Linux guest. The guest kernel, the init system, the shell, and every process you run are all executing real ARM64 machine code inside a fully virtualized machine. There is no instruction translation of Kali binaries, no Android kernel namespace trick, and no chroot. The guest sees a completely clean Linux environment.</p>
 
       <h2>Three backends</h2>
-      <p>Podroid supports three VM backends, selectable in Settings. The guest is identical either way - only the host-side virtualization layer differs.</p>
+      <p>KaliDroid supports three VM backends, selectable in Settings. The guest is identical either way - only the host-side virtualization layer differs.</p>
       <ul>
         <li><strong>QEMU (default):</strong> software CPU emulation via TCG. Works on any ARM64 Android 8+ device. Slower than native because every guest instruction is translated and executed by the host CPU. See the <a href="backends.html">Backends</a> page for tuning options.</li>
         <li><strong>AVF / pKVM:</strong> hardware virtualization via Android's Virtualization Framework. Available on recent Pixel devices that ship pKVM. Runs at near-native speed. Requires two one-time <code>adb</code> permission grants. See <a href="backends.html">Backends: QEMU, AVF &amp; UML</a>.</li>
@@ -63,20 +63,20 @@
       </ul>
 
       <h2>The filesystem: squashfs + ext4 overlay</h2>
-      <p>The Alpine root is split across two virtual block devices so that the base system stays compact and reproducible while your changes persist across reboots.</p>
+      <p>The Kali root is split across two virtual block devices so that the base system stays compact and reproducible while your changes persist across reboots.</p>
       <ul>
-        <li><strong>/dev/vdb - read-only squashfs:</strong> the complete Alpine system (packages, OpenRC services, configs) is baked into a compressed squashfs image shipped inside the APK. It is never written to. Updates to the base system ship as a new APK release.</li>
-        <li><strong>/dev/vda - writable ext4 image:</strong> the persistent overlay upper layer. Every file you create or modify - <code>apk add</code> output, container images, SSH keys, home directories - lands here and survives reboots. You sized this in the setup wizard.</li>
+        <li><strong>/dev/vdb - read-only squashfs:</strong> the complete Kali system (packages, systemd services, configs) is baked into a compressed squashfs image shipped inside the APK. It is never written to. Updates to the base system ship as a new APK release.</li>
+        <li><strong>/dev/vda - writable ext4 image:</strong> the persistent overlay upper layer. Every file you create or modify - <code>apt install</code> output, container images, SSH keys, home directories - lands here and survives reboots. You sized this in the setup wizard.</li>
       </ul>
-      <p>A minimal initramfs boots first. It mounts both block devices, stacks them with <strong>overlayfs</strong> (squashfs as lower, ext4 as upper), then calls <code>switch_root</code> to hand control to the real Alpine root. From that point on the guest sees a single unified filesystem, with writes silently redirected to the ext4 overlay.</p>
+      <p>A minimal initramfs boots first. It mounts both block devices, stacks them with <strong>overlayfs</strong> (squashfs as lower, ext4 as upper), then calls <code>switch_root</code> to hand control to the real Kali root. From that point on the guest sees a single unified filesystem, with writes silently redirected to the ext4 overlay.</p>
 
       <div class="callout note">
         <span class="label">Why switch_root, not chroot?</span>
         <p>An earlier version used <code>chroot</code> to pivot into the overlay. That broke <code>podman exec -it</code>: when <code>crun</code> calls <code>setns(MNT)</code> to enter a container's namespace, it resets the root, and exec'd processes saw raw kernel paths like <code>/mnt/overlay/proc</code> instead of <code>/proc</code>. <code>switch_root</code> reorganizes the kernel mount tree itself, so namespace forks always see a clean <code>/</code>.</p>
       </div>
 
-      <h2>Init system: OpenRC</h2>
-      <p>OpenRC is PID 1 inside the guest. Several app-specific services on the squashfs handle bring-up; the three that drive the boot log are:</p>
+      <h2>Init system: systemd</h2>
+      <p>systemd is PID 1 inside the guest. Several app-specific services on the squashfs handle bring-up; the three that drive the boot log are:</p>
       <ul>
         <li><strong>podroid-bootstrap:</strong> kernel modules, cgroup v2, ZRAM swap, devpts/shm/mqueue mounts, sysctl, hostname.</li>
         <li><strong>podroid-network:</strong> brings up eth0, assigns 10.0.2.15/24, sets the default route and /etc/resolv.conf (SLIRP provides NAT). DNS uses up to two distinct device resolvers in order (passed via <code>podroid.dns=</code>), then deduplicated 8.8.8.8 / 1.1.1.1 fallbacks - SLIRP's own 10.0.2.3 forwarder is dead on Android, which has no host /etc/resolv.conf for it to read.</li>
@@ -114,12 +114,12 @@
             <td>Custom-built arm64 guest kernel with overlayfs, cgroups v2, netfilter, FUSE, VETH, an NFS v4 server and client, the LIO iSCSI target plus TCP initiator, and Android binder/binderfs built in</td>
           </tr>
           <tr>
-            <td>OpenRC (PID 1)</td>
-            <td>Service manager and init system inside the Alpine guest</td>
+            <td>systemd (PID 1)</td>
+            <td>Service manager and init system inside the Kali guest</td>
           </tr>
           <tr>
             <td>squashfs (/dev/vdb)</td>
-            <td>Read-only, compressed Alpine base system; shipped inside the APK, never written to</td>
+            <td>Read-only, compressed Kali base system; shipped inside the APK, never written to</td>
           </tr>
           <tr>
             <td>ext4 overlay (/dev/vda)</td>
@@ -144,7 +144,7 @@
         <a class="prev" href="getting-started.html"><span class="dir">Previous</span>&larr; Getting started</a>
         <a class="next" href="performance.html"><span class="dir">Next</span>Performance &amp; why it's slow &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

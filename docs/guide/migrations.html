@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Updates &amp; migrations &middot; Podroid docs</title>
-  <meta name="description" content="How Podroid updates the guest system layer across app versions with no VM reset and no data loss, and how to ship imperative migration scripts." />
+  <title>Updates &amp; migrations &middot; KaliDroid docs</title>
+  <meta name="description" content="How KaliDroid updates the guest system layer across app versions with no VM reset and no data loss, and how to ship imperative migration scripts." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,14 +49,14 @@
 
     <main class="content">
       <h1>Updates &amp; migrations</h1>
-      <p class="lead">When you update Podroid, the guest system layer refreshes automatically on the next boot. Your installed packages, edited configs, running services, containers, and home directory are all preserved - no VM reset, no reinstall.</p>
+      <p class="lead">When you update KaliDroid, the guest system layer refreshes automatically on the next boot. Your installed packages, edited configs, running services, containers, and home directory are all preserved - no VM reset, no reinstall.</p>
 
       <h2>The model: squashfs lower + persistent upper</h2>
       <p>The guest filesystem is a two-layer overlayfs:</p>
 
       <ul>
-        <li>The <strong>read-only lower</strong> is the Alpine squashfs shipped inside the APK. It is re-extracted into app storage on every app update, so a fresh version of the system layer is always available after an install.</li>
-        <li>The <strong>persistent upper</strong> is an ext4 image on <code>/dev/vda</code> (the <code>storage.img</code> file in app storage). Everything you write inside the VM lives here: <code>apk add</code> results, config edits, <code>rc-update</code> changes, containers, <code>/root</code>.</li>
+        <li>The <strong>read-only lower</strong> is the Kali squashfs shipped inside the APK. It is re-extracted into app storage on every app update, so a fresh version of the system layer is always available after an install.</li>
+        <li>The <strong>persistent upper</strong> is an ext4 image on <code>/dev/vda</code> (the <code>storage.img</code> file in app storage). Everything you write inside the VM lives here: <code>apt install</code> results, config edits, <code>systemctl enable</code> changes, containers, <code>/root</code>.</li>
       </ul>
 
       <p>Plain overlayfs (without <code>metacopy</code>, <code>index</code>, or <code>redirect_dir</code>) does not bind the upper to a specific lower. Swapping in a new squashfs and rebooting is enough to pick up updated system files, while the upper layer remains untouched. This is the entire mechanism - no migration tooling is needed for ordinary file updates.</p>
@@ -87,7 +87,7 @@
         </tbody>
       </table>
 
-      <p>On each boot the <code>podroid-migrate</code> OpenRC service compares the two values. If <code>applied-version</code> is behind <code>system-version</code>, it runs all pending migration scripts in order and advances the marker.</p>
+      <p>On each boot the <code>podroid-migrate</code> systemd service compares the two values. If <code>applied-version</code> is behind <code>system-version</code>, it runs all pending migration scripts in order and advances the marker.</p>
 
       <h2>One-time legacy normalization</h2>
       <p>Earlier releases mounted the overlay with <code>metacopy=on</code>/<code>index=on</code>/<code>redirect_dir=on</code>. These options record inode references from the lower in the upper, so the upper becomes tied to that specific lower image. Replacing the lower without clearing that state corrupts the overlay.</p>
@@ -103,15 +103,15 @@
       <p>Everything on the persistent upper survives. Concretely:</p>
 
       <ul>
-        <li>Packages installed with <code>apk add</code></li>
+        <li>Packages installed with <code>apt install</code></li>
         <li>Config files you edited under <code>/etc</code></li>
-        <li>Services added with <code>rc-update add</code></li>
+        <li>Services added with <code>systemctl enable</code></li>
         <li>Containers, images, and volumes managed by Podman, Docker, or LXC</li>
         <li><code>/root</code> and any other home directories</li>
         <li>Any files you created or modified anywhere in the guest filesystem</li>
       </ul>
 
-      <p>What changes are the system files that Podroid ships in the squashfs - OpenRC service scripts, binaries like <code>podroid-hostd</code>, kernel modules, base configs - but only where the upper does not already shadow them.</p>
+      <p>What changes are the system files that KaliDroid ships in the squashfs - systemd service scripts, binaries like <code>podroid-hostd</code>, kernel modules, base configs - but only where the upper does not already shadow them.</p>
 
       <h2>Adding a migration script</h2>
       <p>Pure file additions and content changes ship automatically with the squashfs - no script needed. A script is only required when a structural change must happen at runtime, such as enabling a newly-added service, creating a device node, or writing a config that depends on the running system state.</p>
@@ -119,7 +119,7 @@
       <p>To ship a migration for a new release:</p>
 
       <ol>
-        <li>Create <code>build-rootfs/files/etc/podroid/migrations/&lt;versionCode&gt;.sh</code>. Use the app's <code>versionCode</code> (an integer, found in <code>app/build.gradle.kts</code>) as the filename.</li>
+        <li>Create <code>build-rootfs-kali/files/etc/podroid/migrations/&lt;versionCode&gt;.sh</code>. Use the app's <code>versionCode</code> (an integer, found in <code>app/build.gradle.kts</code>) as the filename.</li>
         <li>Make the script <strong>idempotent</strong>. It may run more than once if the guest crashes mid-migration; it must be safe to re-run.</li>
         <li>That is all. Every <code>*.sh</code> file in that directory is copied into the squashfs and made executable by the rootfs build, so no build script edit is needed.</li>
       </ol>
@@ -128,21 +128,21 @@
 
       <pre><code><span class="c">#!/bin/sh
 # migrations/26.sh - enable my-service added in versionCode 26
-# idempotent: rc-update -u is a no-op if the link already exists</span>
-rc-update -u add my-service default</code></pre>
+# idempotent: systemctl enable is safe to re-run</span>
+systemctl enable my-service</code></pre>
 
       <p><code>podroid-migrate</code> runs scripts in numeric order, so a script for versionCode 26 runs before one for 27. After all pending scripts complete, <code>applied-version</code> is updated atomically. A crash before that point means the scripts run again on the next boot - which is why idempotency matters.</p>
 
       <div class="callout note">
         <span class="label">No script needed for most changes</span>
-        <p>If you add a new binary, replace an OpenRC service script, or edit a base config, just update the file in <code>build-rootfs/files/</code> and rebuild the squashfs. The overlay union surfaces the new lower file automatically on the next boot, as long as the user has not already written a conflicting upper copy at that path.</p>
+        <p>If you add a new binary, replace a systemd service unit, or edit a base config, just update the file in <code>build-rootfs-kali/files/</code> and rebuild the squashfs. The overlay union surfaces the new lower file automatically on the next boot, as long as the user has not already written a conflicting upper copy at that path.</p>
       </div>
 
       <div class="pagenav">
         <a class="prev" href="packages.html"><span class="dir">Previous</span>&larr; Packages &amp; services</a>
         <a class="next" href="desktop.html"><span class="dir">Next</span>Desktops &amp; X11 viewer &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

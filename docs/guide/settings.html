@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terminal &amp; settings · Podroid docs</title>
-  <meta name="description" content="Reference for the Podroid terminal (Quick Settings, themes, fonts) and every in-app setting: RAM, CPU, storage, SSH, port forwards, backend, advanced QEMU args, diagnostics." />
+  <title>Terminal &amp; settings · KaliDroid docs</title>
+  <meta name="description" content="Reference for the KaliDroid terminal (Quick Settings, themes, fonts) and every in-app setting: RAM, CPU, storage, SSH, port forwards, backend, advanced QEMU args, diagnostics." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,7 +49,7 @@
 
     <main class="content">
       <h1>Terminal &amp; settings</h1>
-      <p class="lead">The Podroid terminal is built on the Termux engine: xterm-256color, true color, mouse tracking, and live resize. This page covers the Quick Settings drawer in the terminal and every option in the main Settings screen.</p>
+      <p class="lead">The KaliDroid terminal is built on the Termux engine: xterm-256color, true color, mouse tracking, and live resize. This page covers the Quick Settings drawer in the terminal and every option in the main Settings screen.</p>
 
       <h2>Terminal Quick Settings</h2>
       <p>Tap the tune icon in the terminal's top bar to open the Quick Settings drawer. All changes apply immediately without restarting the VM.</p>
@@ -110,7 +110,7 @@
           <tr>
             <td>Load balance</td>
             <td>Toggle</td>
-            <td>When on, Podroid automatically tunes CPU, RAM, storage, and bandwidth for the device, and the manual controls below are managed for you. Turn it off to set CPU, RAM, and storage manually.</td>
+            <td>When on, KaliDroid automatically tunes CPU, RAM, storage, and bandwidth for the device, and the manual controls below are managed for you. Turn it off to set CPU, RAM, and storage manually.</td>
           </tr>
           <tr>
             <td>RAM</td>
@@ -130,7 +130,7 @@
           <tr>
             <td>Start VM on boot</td>
             <td>Toggle</td>
-            <td>Off by default. When on, the VM boots after the phone starts - on a PIN-locked phone, after the first unlock. Automation apps can also start and stop the VM with the intent actions <code>com.excp.podroid.action.START_VM</code> (activity intent) and <code>com.excp.podroid.action.STOP_VM</code> (broadcast).</td>
+            <td>Off by default. When on, the VM boots after the phone starts - on a PIN-locked phone, after the first unlock. Automation apps can also start and stop the VM with the intent actions <code>org.kalidroid.app.action.START_VM</code> (activity intent) and <code>org.kalidroid.app.action.STOP_VM</code> (broadcast).</td>
           </tr>
         </tbody>
       </table>
@@ -168,7 +168,7 @@
           <tr>
             <td>USB passthrough</td>
             <td>Toggle</td>
-            <td>Passes a physically attached USB device (Wi-Fi adapter, storage, serial adapter, audio interface) into the VM, with no root. QEMU backend only. It adds a USB controller at boot, so the toggle takes effect only after a VM restart and is locked while the VM is running. When it is on, each device you attach prompts for permission once and then appears inside the guest while the app runs. A Wi-Fi adapter also needs firmware installed inside the guest before it will associate, since the guest image ships none: <code>apk add linux-firmware-rtw88</code> for RTL8821AU/8812AU/8814AU dongles, <code>apk add linux-firmware-rtlwifi</code> for RTL8188/8192 ones, then replug the adapter.</td>
+            <td>Passes a physically attached USB device (Wi-Fi adapter, storage, serial adapter, audio interface) into the VM, with no root. QEMU backend only. It adds a USB controller at boot, so the toggle takes effect only after a VM restart and is locked while the VM is running. When it is on, each device you attach prompts for permission once and then appears inside the guest while the app runs. A Wi-Fi adapter also needs firmware installed inside the guest before it will associate, since the guest image ships none: <code>apt install linux-firmware-rtw88</code> for RTL8821AU/8812AU/8814AU dongles, <code>apt install linux-firmware-rtlwifi</code> for RTL8188/8192 ones, then replug the adapter.</td>
           </tr>
         </tbody>
       </table>
@@ -186,7 +186,7 @@
           <tr>
             <td>Backend</td>
             <td>Auto / AVF (KVM) / QEMU (TCG) / UML (experimental)</td>
-            <td>Auto picks AVF when the device supports it, otherwise QEMU. Forcing AVF on a device that cannot run it falls back to QEMU, and the app says so: the AVF chip gains a caption with the reason, the Home screen shows a notice, and Status appends "AVF unavailable, running QEMU". UML (experimental) runs the guest kernel as a plain Android process and is never chosen by Auto; the first start with UML runs a short compatibility test, and if UML fails Podroid falls back to the Auto pick and Settings shows the reason with a <strong>Try UML again</strong> button (VM must be stopped). Requires a VM restart. See the <a href="backends.html">Backends</a> page for details.</td>
+            <td>Auto picks AVF when the device supports it, otherwise QEMU. Forcing AVF on a device that cannot run it falls back to QEMU, and the app says so: the AVF chip gains a caption with the reason, the Home screen shows a notice, and Status appends "AVF unavailable, running QEMU". UML (experimental) runs the guest kernel as a plain Android process and is never chosen by Auto; the first start with UML runs a short compatibility test, and if UML fails KaliDroid falls back to the Auto pick and Settings shows the reason with a <strong>Try UML again</strong> button (VM must be stopped). Requires a VM restart. See the <a href="backends.html">Backends</a> page for details.</td>
           </tr>
           <tr>
             <td>Extra QEMU args</td>
@@ -224,7 +224,7 @@
         <a class="prev" href="desktop.html"><span class="dir">Previous</span>← Desktops &amp; X11 viewer</a>
         <a class="next" href="limitations.html"><span class="dir">Next</span>Limitations &amp; troubleshooting →</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
 
     </main>
   </div>

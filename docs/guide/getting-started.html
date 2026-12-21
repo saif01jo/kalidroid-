@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Getting started · Podroid docs</title>
-  <meta name="description" content="Install Podroid, run the setup wizard, and boot your first Alpine Linux VM on Android." />
+  <title>Getting started · KaliDroid docs</title>
+  <meta name="description" content="Install KaliDroid, run the setup wizard, and boot your first Kali Linux VM on Android." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">☰</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,12 +49,12 @@
 
     <main class="content">
       <h1>Getting started</h1>
-      <p class="lead">From APK download to a running Alpine Linux VM in about five minutes, plus a first boot that takes a little longer than you might expect - and why.</p>
+      <p class="lead">From APK download to a running Kali Linux VM in about five minutes, plus a first boot that takes a little longer than you might expect - and why.</p>
 
       <h2>Install</h2>
-      <p>Podroid is distributed as a standard APK sideload. There is no Play Store listing.</p>
+      <p>KaliDroid is distributed as a standard APK sideload. There is no Play Store listing.</p>
       <ol>
-        <li>Download the latest <code>Podroid-release-*.apk</code> from <a href="https://github.com/ExTV/Podroid/releases">GitHub Releases</a>.</li>
+        <li>Download the latest <code>KaliDroid-release-*.apk</code> from <a href="https://github.com/saif01jo/kalidroid-/releases">GitHub Releases</a>.</li>
         <li>Enable "Install unknown apps" for your browser or file manager in Android Settings, then open the APK.</li>
         <li>Tap <strong>Install</strong>.</li>
       </ol>
@@ -65,7 +65,7 @@
       </div>
 
       <h2>Setup wizard</h2>
-      <p>The first time you open Podroid a four-step wizard runs before anything else.</p>
+      <p>The first time you open KaliDroid a four-step wizard runs before anything else.</p>
 
       <h3>Step 1: Persistent storage size</h3>
       <p>Choose how large the writable VM disk image will be: from 2 GB up to 512 GB, limited to the free space on your phone. This image lives in the app's private storage and holds everything you install inside the VM - packages, container images, config files. Pick more than you think you need.</p>
@@ -76,10 +76,10 @@
       </div>
 
       <h3>Step 2: VM configuration</h3>
-      <p>Set the number of virtual CPU cores and the RAM allocation (default 512 MB). You can also toggle SSH here - when enabled, Dropbear starts automatically and the VM is reachable at port 9922 over your local network. These settings can be changed later in Settings.</p>
+      <p>Set the number of virtual CPU cores and the RAM allocation (default 512 MB). You can also toggle SSH here - when enabled, OpenSSH starts automatically and the VM is reachable at port 9922 over your local network. These settings can be changed later in Settings.</p>
 
       <h3>Step 3: Downloads sharing (optional)</h3>
-      <p>Grants access to your phone's Downloads folder so you can move files between Android and the VM. Works on the QEMU, AVF and UML backends. Useful, but skip it if you don't need it. Podroid uses QEMU by default; an experimental, opt-in UML backend that is faster on phones without AVF can be enabled later in Settings (see <a href="backends.html#uml">Backends</a>).</p>
+      <p>Grants access to your phone's Downloads folder so you can move files between Android and the VM. Works on the QEMU, AVF and UML backends. Useful, but skip it if you don't need it. KaliDroid uses QEMU by default; an experimental, opt-in UML backend that is faster on phones without AVF can be enabled later in Settings (see <a href="backends.html#uml">Backends</a>).</p>
 
       <div class="callout warn">
         <span class="label">Instability warning</span>
@@ -87,12 +87,12 @@
       </div>
 
       <h3>Step 4: Permissions</h3>
-      <p>The last card lists the permissions Podroid asks for, with the reason for each and a Grant button. Notifications, because the VM runs in a foreground service whose notification is how you see its state and stop it. Unrestricted background use, because Android otherwise stops the VM once the app is in the background. Both can be skipped. If one is missing later, including after an update that starts needing a new one, the same rows appear at the top of the home screen.</p>
+      <p>The last card lists the permissions KaliDroid asks for, with the reason for each and a Grant button. Notifications, because the VM runs in a foreground service whose notification is how you see its state and stop it. Unrestricted background use, because Android otherwise stops the VM once the app is in the background. Both can be skipped. If one is missing later, including after an update that starts needing a new one, the same rows appear at the top of the home screen.</p>
 
       <h2>First boot</h2>
       <p>Tap <strong>Start VM</strong> on the home screen. The first boot takes roughly 50-60 seconds, noticeably longer than later boots, which take roughly 10 to 45 seconds depending on the backend and the phone. Two one-time tasks run:</p>
       <ul>
-        <li><strong>SSH host key generation:</strong> Dropbear generates RSA, ECDSA, and ED25519 host keys. This takes 25-35 seconds on a typical phone and happens only once; the keys are stored on the persistent overlay and reused on every subsequent boot.</li>
+        <li><strong>SSH host key generation:</strong> OpenSSH host keys are generated on first boot. This takes a few seconds on a typical phone and happens only once; the keys are stored on the persistent overlay and reused on every subsequent boot.</li>
         <li><strong>Filesystem formatting:</strong> the ext4 storage image is formatted to the size you chose in step 1.</li>
       </ul>
       <p>The notification shows boot stages as they complete: "Starting SSH...", "Almost ready...", then "Ready!" - at which point the VM is fully up and the terminal is interactive.</p>
@@ -112,8 +112,8 @@
 
       <h2>Default credentials</h2>
       <p>The default login is <code>root</code> with password <code>kalidroid</code>. The terminal banner reminds you of this on every boot. To create a regular user with sudo-equivalent access:</p>
-      <pre><code><span class="p">$</span> adduser -G wheel &lt;username&gt;</code></pre>
-      <p>Members of <code>wheel</code> can use <code>doas</code> (and <code>sudo</code> if installed).</p>
+      <pre><code><span class="p">$</span> adduser &lt;username&gt; &amp;&amp; adduser &lt;username&gt; sudo</code></pre>
+      <p>Members of the <code>sudo</code> group can use <code>sudo</code>.</p>
 
       <h2>SSH from another device</h2>
       <p>With SSH enabled and both devices on the same Wi-Fi, connect from a laptop or desktop:</p>
@@ -136,7 +136,7 @@
         <a class="prev" href="index.html"><span class="dir">Previous</span>&larr; Overview</a>
         <a class="next" href="how-it-works.html"><span class="dir">Next</span>How it works &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

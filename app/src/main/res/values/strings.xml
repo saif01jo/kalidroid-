@@ -79,7 +79,7 @@
     <string name="stop_vm_to_change">Stop the VM to change these settings.</string>
     <string name="storage">Storage</string>
     <string name="autostart_on_boot">Start VM on boot</string>
-    <string name="autostart_on_boot_desc">Boot the VM automatically after the phone starts. Automation apps can also trigger it with the intent actions com.excp.podroid.action.START_VM and STOP_VM.</string>
+    <string name="autostart_on_boot_desc">Boot the VM automatically after the phone starts. Automation apps can also trigger it with the intent actions org.kalidroid.app.action.START_VM and STOP_VM.</string>
     <string name="reset_vm">Reset VM (deletes all data)</string>
     <string name="reset_vm_description">Full App Reset?</string>
     <string name="reset_vm_text">This will clear ALL application data, including your VM storage, settings, and port rules. The app will close and return to a freshly-installed state.</string>
@@ -101,6 +101,8 @@
     <string name="about">About</string>
     <string name="architecture">Architecture</string>
     <string name="linux_distro">Linux distro</string>
+    <string name="based_on_label">Based on</string>
+    <string name="based_on_value">Podroid by ExTV (GPL)</string>
     <string name="documentation">Documentation</string>
     <string name="export_diagnostic_log">Export diagnostic log</string>
     <string name="avf_diagnostic">AVF (pKVM) diagnostic</string>
@@ -189,7 +191,7 @@
     <string name="container_backup_location">Backup location</string>
     <string name="container_backup_guest_path">Guest path</string>
     <string name="container_backup_phone_path">On phone (Downloads)</string>
-    <string name="container_backup_phone_path_value">Download/Podroid/backups</string>
+    <string name="container_backup_phone_path_value">Download/KaliDroid/backups</string>
     <string name="container_backup_downloads_hint">Enable Downloads sharing in Settings so backups appear on your phone.</string>
     <string name="container_backup_export">Export container</string>
     <string name="container_backup_vm_stopped">Start the VM before running backup commands.</string>
@@ -202,10 +204,10 @@
     <string name="container_backup_tools">Tools</string>
     <string name="container_backup_copy_list">Copy list command</string>
     <string name="container_backup_copy_all">Copy backup-all command</string>
-    <string name="container_backup_terminal_hint">Paste into the KaliDroid terminal. podroid-backup is included in newer guest images; older images fall back to podman export automatically.</string>
+    <string name="container_backup_terminal_hint">Paste into the KaliDroid terminal. kalidroid-backup is included in newer guest images; older images fall back to podman export automatically.</string>
     <string name="container_backup_on_phone">Backups on phone</string>
     <string name="container_backup_refresh">Refresh list</string>
-    <string name="container_backup_none">No backup archives found in Downloads/Podroid/backups yet.</string>
+    <string name="container_backup_none">No backup archives found in Downloads/KaliDroid/backups yet.</string>
     <string name="container_backup_list_error">Couldn\'t read the backup folder. Try Refresh.</string>
     <string name="container_backup_copied">Command copied</string>
 

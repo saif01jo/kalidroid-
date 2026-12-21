@@ -3,7 +3,7 @@
  * Copyright (C) 2024-2026 Podroid contributors
  *
  * Lists container backup archives written by the guest `podroid-backup` tool
- * into Downloads/Podroid/backups when sharing is enabled.
+ * into Downloads/KaliDroid/backups when sharing is enabled.
  */
 package com.excp.podroid.data.repository
 
@@ -26,7 +26,9 @@ data class ContainerBackupFile(
 @Singleton
 class ContainerBackupRepository @Inject constructor() {
     companion object {
-        const val BACKUP_SUBDIR = "Podroid/backups"
+        const val BACKUP_SUBDIR = "KaliDroid/backups"
+        // Pre-rebrand location; still listed so old backups stay visible.
+        const val LEGACY_BACKUP_SUBDIR = "Podroid/backups"
 
         internal fun ensureBackupDirectory(dir: File): Boolean = runCatching {
             if (!dir.isDirectory) dir.mkdirs()
@@ -42,12 +44,12 @@ class ContainerBackupRepository @Inject constructor() {
     }
 
     fun guestBackupPathLabel(downloadsSharingEnabled: Boolean = isDownloadsReachable()): String =
-        if (downloadsSharingEnabled) "/mnt/downloads/Podroid/backups"
-        else "/var/backups/podroid"
+        if (downloadsSharingEnabled) "/mnt/downloads/KaliDroid/backups"
+        else "/var/backups/kalidroid"
 
     fun isDownloadsReachable(): Boolean {
         val dir = backupDirectory()
-        // Create Downloads/Podroid/backups if absent: the app holds All-files
+        // Create Downloads/KaliDroid/backups if absent: the app holds All-files
         // access whenever Downloads sharing is on, so a successful mkdirs both
         // confirms reachability and gives the guest an existing target under the
         // 9p/virtio-9p mount. Nothing else creates this dir, so without it every
@@ -57,11 +59,14 @@ class ContainerBackupRepository @Inject constructor() {
     }
 
     fun listBackupFiles(): List<ContainerBackupFile> {
-        val dir = backupDirectory()
-        if (!dir.isDirectory) return emptyList()
-        return dir.listFiles()
-            ?.filter { it.isFile && (it.name.endsWith(".tar") || it.name.endsWith(".tar.gz")) }
-            ?.map { f ->
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val dirs = listOf(backupDirectory(), File(downloads, LEGACY_BACKUP_SUBDIR))
+        return dirs.flatMap { dir ->
+            if (!dir.isDirectory) emptyList()
+            else dir.listFiles()?.toList() ?: emptyList()
+        }
+            .filter { it.isFile && (it.name.endsWith(".tar") || it.name.endsWith(".tar.gz")) }
+            .map { f ->
                 ContainerBackupFile(
                     name = f.name,
                     sizeBytes = f.length(),
@@ -69,8 +74,7 @@ class ContainerBackupRepository @Inject constructor() {
                     absolutePath = f.absolutePath,
                 )
             }
-            ?.sortedByDescending { it.lastModifiedMs }
-            ?: emptyList()
+            .sortedByDescending { it.lastModifiedMs }
     }
 
     fun formatSize(bytes: Long): String = when {
@@ -86,16 +90,16 @@ class ContainerBackupRepository @Inject constructor() {
     fun exportCommand(containerName: String): String {
         val q = ShellQuote.quote(containerName.trim())
         val fb = fallbackExportCommand(containerName)
-        return "if command -v podroid-backup >/dev/null 2>&1; then podroid-backup export $q; else $fb; fi"
+        return "if command -v kalidroid-backup >/dev/null 2>&1; then kalidroid-backup export $q; else $fb; fi"
     }
 
     fun saveImageCommand(imageRef: String): String {
         val q = ShellQuote.quote(imageRef.trim())
         val root = guestBackupPathLabel()
-        return "if command -v podroid-backup >/dev/null 2>&1; then podroid-backup save $q; else mkdir -p $root && podman save $q -o $root/\$(echo $q | tr -cd 'A-Za-z0-9._-')-\$(date +%Y%m%d-%H%M%S).tar; fi"
+        return "if command -v kalidroid-backup >/dev/null 2>&1; then kalidroid-backup save $q; else mkdir -p $root && podman save $q -o $root/\$(echo $q | tr -cd 'A-Za-z0-9._-')-\$(date +%Y%m%d-%H%M%S).tar; fi"
     }
 
-    fun listCommand(): String = "podroid-backup list"
+    fun listCommand(): String = "kalidroid-backup list"
 
     fun fallbackExportCommand(containerName: String): String {
         val q = ShellQuote.quote(containerName.trim())

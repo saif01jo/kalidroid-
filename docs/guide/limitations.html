@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Limitations &amp; troubleshooting · Podroid docs</title>
-  <meta name="description" content="Known limitations of Podroid and a troubleshooting guide for common issues." />
+  <title>Limitations &amp; troubleshooting · KaliDroid docs</title>
+  <meta name="description" content="Known limitations of KaliDroid and a troubleshooting guide for common issues." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,7 +49,7 @@
 
     <main class="content">
       <h1>Limitations &amp; troubleshooting</h1>
-      <p class="lead">Podroid runs a real VM on hardware that was not designed for it. This page documents every known limitation honestly, and explains how to work around the most common problems.</p>
+      <p class="lead">KaliDroid runs a real VM on hardware that was not designed for it. This page documents every known limitation honestly, and explains how to work around the most common problems.</p>
 
       <h2>Limitations</h2>
 
@@ -65,7 +65,7 @@
           <tr>
             <td>CPU / acceleration</td>
             <td>No KVM on the default QEMU path</td>
-            <td>KVM requires root access to <code>/dev/kvm</code>, which Podroid does not have. The default backend uses QEMU TCG (software CPU emulation), which is 5-20x slower than native for CPU-bound work. AVF/pKVM is the only hardware-accelerated option and is Pixel-only; see <a href="backends.html">Backends</a>.</td>
+            <td>KVM requires root access to <code>/dev/kvm</code>, which KaliDroid does not have. The default backend uses QEMU TCG (software CPU emulation), which is 5-20x slower than native for CPU-bound work. AVF/pKVM is the only hardware-accelerated option and is Pixel-only; see <a href="backends.html">Backends</a>.</td>
           </tr>
           <tr>
             <td>Architecture</td>
@@ -80,17 +80,17 @@
           <tr>
             <td>AVF backend</td>
             <td>Pixel pKVM devices only; two ADB permissions required</td>
-            <td>AVF uses the Android Virtualization Framework, which requires a device that ships pKVM (currently Pixel 8 and later). Two one-time <code>adb</code> grants (or Shizuku) are needed before AVF can start. Devices that only support protected VMs and not non-protected VMs cannot use the AVF backend at all; Podroid falls back to QEMU automatically.</td>
+            <td>AVF uses the Android Virtualization Framework, which requires a device that ships pKVM (currently Pixel 8 and later). Two one-time <code>adb</code> grants (or Shizuku) are needed before AVF can start. Devices that only support protected VMs and not non-protected VMs cannot use the AVF backend at all; KaliDroid falls back to QEMU automatically.</td>
           </tr>
           <tr>
             <td>AVF CPU count</td>
             <td>No fine-grained vCPU selection</td>
-            <td>The AVF API exposes only one vCPU or all host cores, not an exact count, so the CPU count setting is precise on the QEMU backend only. As of v1.2.5, multi-core AVF works reliably: if a device cannot bring up every core at boot (seen on Tensor G3/G4 Pixels), Podroid automatically retries with fewer cores and remembers the highest count that boots.</td>
+            <td>The AVF API exposes only one vCPU or all host cores, not an exact count, so the CPU count setting is precise on the QEMU backend only. As of v1.2.5, multi-core AVF works reliably: if a device cannot bring up every core at boot (seen on Tensor G3/G4 Pixels), KaliDroid automatically retries with fewer cores and remembers the highest count that boots.</td>
           </tr>
           <tr>
             <td>AVF networking on some OEM builds</td>
             <td>AVF VMs boot without a network interface</td>
-            <td>Guest networking over AVF depends on a build-time flag in the device's virtualization module. Some manufacturer builds ship it disabled, and the system VM manager then starts the VM without a network device no matter what Podroid requests. There is no in-app workaround; use the QEMU backend on those devices, which is unaffected.</td>
+            <td>Guest networking over AVF depends on a build-time flag in the device's virtualization module. Some manufacturer builds ship it disabled, and the system VM manager then starts the VM without a network device no matter what KaliDroid requests. There is no in-app workaround; use the QEMU backend on those devices, which is unaffected.</td>
           </tr>
           <tr>
             <td>USB passthrough</td>
@@ -100,7 +100,7 @@
           <tr>
             <td>UML backend</td>
             <td>Experimental; no USB passthrough; not a security sandbox</td>
-            <td>The opt-in UML backend runs the guest kernel as an ordinary Android process (see <a href="backends.html#uml">Backends</a>). USB passthrough needs the QEMU backend. Every guest process, including every container process, is a real Android process, so on Android 12 and later container-heavy workloads can hit the phantom-process limit and have processes killed; the fix is in the troubleshooting section below, and on Android 14 and later the Developer options switch <strong>Disable child process restrictions</strong> also lifts it. The Downloads share works and is restricted to the Downloads folder, but the guest kernel runs with the app's own privileges, so do not run untrusted code in it expecting VM-grade isolation. A clean guest shutdown takes about 15 to 30 seconds. The guest kernel is a different build from the QEMU/AVF one and the network interface is <code>vec0</code> instead of <code>eth0</code>. It has not yet been tested on devices with 16 KB memory pages or on very old Android kernels. If the first-run compatibility test fails (it needs a network connection) or UML later fails, Podroid falls back to the backend Auto would pick; use <strong>Try UML again</strong> in Settings with the VM stopped.</td>
+            <td>The opt-in UML backend runs the guest kernel as an ordinary Android process (see <a href="backends.html#uml">Backends</a>). USB passthrough needs the QEMU backend. Every guest process, including every container process, is a real Android process, so on Android 12 and later container-heavy workloads can hit the phantom-process limit and have processes killed; the fix is in the troubleshooting section below, and on Android 14 and later the Developer options switch <strong>Disable child process restrictions</strong> also lifts it. The Downloads share works and is restricted to the Downloads folder, but the guest kernel runs with the app's own privileges, so do not run untrusted code in it expecting VM-grade isolation. A clean guest shutdown takes about 15 to 30 seconds. The guest kernel is a different build from the QEMU/AVF one and the network interface is <code>vec0</code> instead of <code>eth0</code>. It has not yet been tested on devices with 16 KB memory pages or on very old Android kernels. If the first-run compatibility test fails (it needs a network connection) or UML later fails, KaliDroid falls back to the backend Auto would pick; use <strong>Try UML again</strong> in Settings with the VM stopped.</td>
           </tr>
           <tr>
             <td>Storage</td>
@@ -140,7 +140,7 @@
           <tr>
             <td>First boot</td>
             <td>Slower due to SSH host-key generation</td>
-            <td>On the very first boot, Dropbear generates RSA, ECDSA and ED25519 host keys. This is a one-time cost that typically adds 15-60 seconds on slower devices. Subsequent boots skip key generation and are noticeably faster.</td>
+            <td>On the very first boot, OpenSSH generates RSA, ECDSA and ED25519 host keys. This is a one-time cost that typically adds 15-60 seconds on slower devices. Subsequent boots skip key generation and are noticeably faster.</td>
           </tr>
           <tr>
             <td>CPU performance</td>
@@ -174,7 +174,7 @@
       <p>Not on the QEMU backend - KVM requires <code>/dev/kvm</code> access, which needs root. If you have a Pixel 8 or later (pKVM), switch to the <a href="backends.html">AVF backend</a> for near-native CPU speed. On any other device, the <a href="performance.html">Performance</a> page covers the TCG tuning options already applied (multi-threaded TCG, larger TB cache, iothread for disk I/O) and sets realistic expectations.</p>
 
       <h3>QEMU crashes with a hint about "Downloads sharing is unstable"</h3>
-      <p>This is the virtio-9p crash on certain ARMv9.2 devices, including the Pixel 10. Open Settings inside Podroid and disable <strong>Downloads sharing</strong>. The crash will stop. The underlying 9p driver instability is an open issue in the QEMU build for those chips.</p>
+      <p>This is the virtio-9p crash on certain ARMv9.2 devices, including the Pixel 10. Open Settings inside KaliDroid and disable <strong>Downloads sharing</strong>. The crash will stop. The underlying 9p driver instability is an open issue in the QEMU build for those chips.</p>
 
       <h3>AVF stops on boot with reason=5 / STOP_REASON_REBOOT</h3>
       <p>This is a known issue on some Pixel 8, 8a, and 9 units where the pKVM firmware raises a stop event before the guest kernel finishes booting. To diagnose: enable <strong>Verbose AVF logging</strong> in Settings, reproduce the boot failure, then use <strong>Export diagnostic log</strong> to capture the output. While investigating, switch the Backend setting to <strong>QEMU</strong> to continue using the app.</p>
@@ -183,7 +183,7 @@
       <p>Two timeouts govern boot: QEMU fails and surfaces an error if it cannot create its Unix sockets within 10 seconds (this usually means a stale socket file from a previous crash - try a force-stop and re-open). If sockets open but the guest never emits the <code>Ready!</code> marker, a 60-second boot timeout fires and the app declares the boot failed. In either case, go to <strong>Settings &rarr; Export diagnostic log</strong> and inspect <code>console.log</code>; the last few lines usually show exactly where the guest stalled.</p>
 
       <h3>First boot is very slow</h3>
-      <p>Expected. Dropbear generates RSA, ECDSA and ED25519 host keys on the first boot, which takes 15-60 seconds on low-end hardware under TCG emulation. Once the keys exist on the persistent overlay they are never regenerated; subsequent boots skip this step entirely.</p>
+      <p>Expected. OpenSSH host keys are generated on the first boot, which adds a few seconds under TCG emulation. Once the keys exist on the persistent overlay they are never regenerated; subsequent boots skip this step entirely.</p>
 
       <h3>Right-click exits fullscreen when I use a mouse</h3>
       <p>This is a known limitation of the X11 viewer: Android's fullscreen gesture handler intercepts the right mouse button before it reaches the VNC client. Use a two-finger touch gesture to right-click instead - that path bypasses the gesture handler and is delivered correctly to the guest X session.</p>
@@ -191,8 +191,8 @@
       <h3>X11 is blurry or laggy</h3>
       <p>The VNC client uses uncompressed Raw encoding (ZRLE is currently disabled), so high resolutions generate large frame payloads. Open the X11 viewer settings and pick a lower resolution preset (720p or 900p are good starting points). If you are on AVF, the latency should be much lower than on QEMU; on QEMU, latency will scale with how busy the TCG threads are.</p>
 
-      <h3>apk still reports the old Alpine version after an app update</h3>
-      <p>A guest that existed before v1.2.7 gets the new Alpine 3.24 files, because the system image is replaced on update, but its package database lives in the persistent overlay and still describes the previous release. Nothing is broken by it - the files really are the new ones - though <code>apk version -l "&lt;"</code> lists most of the base system as outdated and <code>apk add</code> may pull an older build of a package than it should. Running <code>apk upgrade</code> in the guest brings the database back in line, at the cost of writing a second copy of the base packages into the overlay. A VM created on v1.2.7 or later is unaffected.</p>
+      <h3>apt reports many upgradable packages after an app update</h3>
+      <p>The guest is Kali Rolling, so new package versions land continuously. After an app update the system image is replaced, but your package database lives in the persistent overlay. Run <code>apt update &amp;&amp; apt upgrade</code> in the guest to bring everything in line; note that upgraded base packages are written into the overlay and use extra storage.</p>
 
       <h3>I changed RAM or CPU count and nothing happened</h3>
       <p>RAM and CPU count are passed to QEMU at launch time and cannot be hot-changed. Stop the VM from the main screen, then start it again - the new values will be used. Port-forward rules and SSH toggle changes take effect without a restart.</p>
@@ -201,7 +201,7 @@
         <a class="prev" href="settings.html"><span class="dir">Previous</span>&larr; Terminal &amp; settings</a>
         <a class="next" href="use-cases.html"><span class="dir">Next</span>Use cases &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Packages &amp; services &middot; Podroid docs</title>
-  <meta name="description" content="Alpine package management with apk, what ships pre-installed in Podroid, and how to manage OpenRC services inside the VM." />
+  <title>Packages &amp; services &middot; KaliDroid docs</title>
+  <meta name="description" content="Kali package management with apt, what ships pre-installed in KaliDroid, and how to manage systemd services inside the VM." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,37 +49,37 @@
 
     <main class="content">
       <h1>Packages &amp; services</h1>
-      <p class="lead">The VM is a standard Alpine Linux system. Install packages with <code>apk</code> as you would on any Alpine machine. Changes persist across reboots on the writable ext4 overlay.</p>
+      <p class="lead">The VM is a standard Kali Linux system. Install packages with <code>apt</code> as you would on any Kali machine. Changes persist across reboots on the writable ext4 overlay.</p>
 
-      <h2>Package management with apk</h2>
-      <p>Both the <strong>main</strong> and <strong>community</strong> repositories are pre-configured in <code>/etc/apk/repositories</code>. Any package available on Alpine 3.24 for aarch64 can be installed directly.</p>
+      <h2>Package management with apt</h2>
+      <p>The official Kali Rolling repositories (<strong>main</strong>, <strong>contrib</strong>, <strong>non-free</strong>, <strong>non-free-firmware</strong>) are pre-configured in <code>/etc/apt/sources.list.d/kali.sources</code>. Any Kali package available for arm64 can be installed directly; run <code>apt update</code> first.</p>
 
       <table>
         <thead>
           <tr><th>Command</th><th>What it does</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>apk update</code></td><td>Refresh the package index from the repositories</td></tr>
-          <tr><td><code>apk upgrade</code></td><td>Upgrade all installed packages to the latest versions</td></tr>
-          <tr><td><code>apk add &lt;pkg&gt;</code></td><td>Install a package (and its dependencies)</td></tr>
-          <tr><td><code>apk del &lt;pkg&gt;</code></td><td>Remove a package</td></tr>
-          <tr><td><code>apk search &lt;kw&gt;</code></td><td>Search for packages by name or description</td></tr>
-          <tr><td><code>apk info &lt;pkg&gt;</code></td><td>Show details about an installed or available package</td></tr>
+          <tr><td><code>apt update</code></td><td>Refresh the package index from the repositories</td></tr>
+          <tr><td><code>apt upgrade</code></td><td>Upgrade all installed packages to the latest versions</td></tr>
+          <tr><td><code>apt install &lt;pkg&gt;</code></td><td>Install a package (and its dependencies)</td></tr>
+          <tr><td><code>apt remove &lt;pkg&gt;</code></td><td>Remove a package</td></tr>
+          <tr><td><code>apt search &lt;kw&gt;</code></td><td>Search for packages by name or description</td></tr>
+          <tr><td><code>apt show &lt;pkg&gt;</code></td><td>Show details about an installed or available package</td></tr>
         </tbody>
       </table>
 
       <div class="callout tip">
-        <span class="label">Alpine documentation</span>
-        <p>The Alpine project maintains authoritative documentation for package management and everything else in the distribution. These are the best references for what packages exist and how to use them:</p>
+        <span class="label">Kali documentation</span>
+        <p>The Kali project maintains authoritative documentation and package search:</p>
         <ul>
-          <li><strong>Package search:</strong> <a href="https://pkgs.alpinelinux.org/packages" target="_blank" rel="noopener">pkgs.alpinelinux.org/packages</a></li>
-          <li><strong>Alpine User Handbook</strong> (covers apk, storage, users, services): <a href="https://docs.alpinelinux.org/user-handbook/0.1a/index.html" target="_blank" rel="noopener">docs.alpinelinux.org/user-handbook</a></li>
-          <li><strong>Alpine Wiki:</strong> <a href="https://wiki.alpinelinux.org/" target="_blank" rel="noopener">wiki.alpinelinux.org</a></li>
+          <li><strong>Package search:</strong> <a href="https://pkg.kali.org/" target="_blank" rel="noopener">pkg.kali.org</a></li>
+          <li><strong>Kali docs:</strong> <a href="https://www.kali.org/docs/" target="_blank" rel="noopener">kali.org/docs</a></li>
+          <li><strong>Kali tools:</strong> <a href="https://www.kali.org/tools/" target="_blank" rel="noopener">kali.org/tools</a></li>
         </ul>
       </div>
 
       <h2>What ships pre-installed</h2>
-      <p>The following packages are baked into the Alpine squashfs that Podroid ships. You do not need to install them.</p>
+      <p>The following packages are baked into the Kali squashfs that KaliDroid ships. You do not need to install them.</p>
 
       <table>
         <thead>
@@ -88,15 +88,15 @@
         <tbody>
           <tr>
             <td>Rootless containers</td>
-            <td><code>podman</code>, <code>crun</code>, <code>netavark</code>, <code>aardvark-dns</code>, <code>fuse-overlayfs</code>, <code>slirp4netns</code>, <code>shadow</code>, <code>shadow-uidmap</code></td>
+            <td><code>podman</code>, <code>crun</code>, <code>netavark</code>, <code>aardvark-dns</code>, <code>fuse-overlayfs</code>, <code>slirp4netns</code>, <code>uidmap</code></td>
           </tr>
           <tr>
             <td>Docker</td>
-            <td><code>docker</code>, <code>docker-openrc</code>, <code>docker-cli-compose</code></td>
+            <td><code>docker.io</code></td>
           </tr>
           <tr>
             <td>LXC</td>
-            <td><code>lxc</code>, <code>lxc-templates</code>, <code>lxc-openrc</code>, <code>lxc-bridge</code></td>
+            <td><code>lxc</code>, <code>lxc-templates</code></td>
           </tr>
           <tr>
             <td>Networking tools</td>
@@ -104,44 +104,44 @@
           </tr>
           <tr>
             <td>SSH server</td>
-            <td><code>dropbear</code>, <code>dropbear-openrc</code></td>
+            <td><code>openssh-server</code></td>
           </tr>
           <tr>
             <td>X11 / audio</td>
-            <td><code>tigervnc</code> (Xvnc), <code>pulseaudio</code>, <code>pulseaudio-utils</code>, <code>font-misc-misc</code>, <code>font-cursor-misc</code>, <code>ttf-dejavu</code></td>
+            <td><code>tigervnc-standalone-server</code> (Xvnc), <code>pulseaudio</code>, <code>xterm</code>, <code>fonts-dejavu-core</code></td>
           </tr>
           <tr>
             <td>System base</td>
-            <td><code>alpine-base</code>, <code>openrc</code>, <code>busybox-openrc</code>, <code>bash</code>, <code>curl</code>, <code>ca-certificates</code>, <code>doas</code>, <code>sudo</code>, <code>gcompat</code>, <code>libcap-utils</code>, <code>gzip</code></td>
+            <td><code>kali-linux-core</code>, <code>systemd</code>, <code>bash</code>, <code>curl</code>, <code>wget</code>, <code>git</code>, <code>ca-certificates</code>, <code>sudo</code></td>
           </tr>
         </tbody>
       </table>
 
       <div class="callout tip">
         <span class="label">Podman, Docker and LXC are all ready at boot</span>
-        <p>Rootless Podman needs no daemon and works immediately. The Docker and LXC services are enabled in the <code>default</code> runlevel, so they start automatically on every boot - there is nothing to run. Confirm with <code>rc-status</code>, and use <code>rc-service docker stop</code> if you want to free memory when you are not using it.</p>
+        <p>Rootless Podman needs no daemon and works immediately. Docker and LXC are installed and managed by systemd. Confirm with <code>systemctl status docker</code>, and use <code>systemctl stop docker</code> if you want to free memory when you are not using it.</p>
       </div>
 
-      <h2>OpenRC service management</h2>
-      <p>The VM uses <strong>OpenRC</strong> as its init system (PID 1 is busybox init; OpenRC manages the service tree). Standard OpenRC commands work as-is:</p>
+      <h2>systemd service management</h2>
+      <p>The VM uses <strong>systemd</strong> as its init system (PID 1). Standard systemd commands work as-is:</p>
 
       <pre><code><span class="c"># List all services and their status</span>
-<span class="p">~#</span> rc-status
+<span class="p">~#</span> systemctl status
 
 <span class="c"># Start, stop, restart, or check a service</span>
-<span class="p">~#</span> rc-service dropbear start
-<span class="p">~#</span> rc-service docker stop
-<span class="p">~#</span> rc-service podroid-x11 restart
-<span class="p">~#</span> rc-service podroid-x11 status
+<span class="p">~#</span> systemctl start ssh
+<span class="p">~#</span> systemctl stop docker
+<span class="p">~#</span> systemctl restart podroid-x11
+<span class="p">~#</span> systemctl status podroid-x11
 
 <span class="c"># Enable a service you installed on every boot (adds to the 'default' runlevel)</span>
-<span class="p">~#</span> rc-update add crond default
+<span class="p">~#</span> systemctl enable crond default
 
 <span class="c"># Disable a service from auto-starting (e.g. Docker, to save memory)</span>
-<span class="p">~#</span> rc-update del docker default</code></pre>
+<span class="p">~#</span> systemctl disable docker default</code></pre>
 
-      <h2>Podroid system services</h2>
-      <p>These OpenRC services are part of Podroid's Alpine image. Most start automatically; a few are conditional.</p>
+      <h2>KaliDroid system services</h2>
+      <p>These systemd services are part of KaliDroid's Kali image. Most start automatically; a few are conditional.</p>
 
       <table>
         <thead>
@@ -177,19 +177,19 @@
             <td>Runs last (after all other services). Emits the boot-stage markers (<code>Starting SSH...</code>, <code>Almost ready...</code>, <code>Ready!</code>) that the Android app watches to detect a successful boot. Also sets OOM scores on infrastructure processes so the kernel reaps user apps before killing the VM.</td>
           </tr>
           <tr>
-            <td><code>dropbear</code></td>
-            <td>SSH server on guest port 22, started at boot. It is reachable from the host and LAN only when the SSH toggle is on (which adds the <code>9922&rarr;22</code> forward). Default credentials: <code>root</code> / <code>podroid</code>.</td>
+            <td><code>ssh</code></td>
+            <td>SSH server on guest port 22, started at boot. It is reachable from the host and LAN only when the SSH toggle is on (which adds the <code>9922&rarr;22</code> forward). Default credentials: <code>root</code> / <code>kalidroid</code>.</td>
           </tr>
           <tr>
             <td><code>docker</code></td>
-            <td>Docker daemon. Enabled in the default runlevel, so it starts automatically at boot. Stop it (<code>rc-service docker stop</code>) or disable it (<code>rc-update del docker default</code>) to save memory if you only use Podman.</td>
+            <td>Docker daemon. Enabled in the default runlevel, so it starts automatically at boot. Stop it (<code>systemctl stop docker</code>) or disable it (<code>systemctl disable docker default</code>) to save memory if you only use Podman.</td>
           </tr>
           <tr>
             <td><code>lxc</code></td>
-            <td>LXC container manager. Also enabled in the default runlevel and starts automatically at boot.</td>
+            <td>LXC container manager. Managed by systemd.</td>
           </tr>
           <tr>
-            <td><code>dnsmasq.lxcbr0</code></td>
+            <td><code>lxc-net</code></td>
             <td>DHCP and DNS for the LXC bridge network (<code>lxcbr0</code>). Started alongside the <code>lxc</code> service.</td>
           </tr>
         </tbody>
@@ -199,7 +199,7 @@
         <a class="prev" href="networking.html"><span class="dir">Previous</span>&larr; Networking &amp; ports</a>
         <a class="next" href="migrations.html"><span class="dir">Next</span>Updates &amp; migrations &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

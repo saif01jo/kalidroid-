@@ -556,7 +556,7 @@ class SettingsViewModel @Inject constructor(
             proc.waitFor()
             val lines = output.trimEnd().lines().filter { it.isNotBlank() }
             when {
-                lines.isEmpty() -> "(no Podroid-tagged logcat lines)\n"
+                lines.isEmpty() -> "(no KaliDroid-tagged logcat lines)\n"
                 lines.size <= MAX_LOGCAT_LINES -> lines.joinToString("\n") + "\n"
                 else -> (listOf("... (${lines.size - MAX_LOGCAT_LINES} earlier lines trimmed) ...") +
                     lines.takeLast(MAX_LOGCAT_LINES)).joinToString("\n") + "\n"

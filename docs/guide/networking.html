@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Networking &amp; port forwarding &middot; Podroid docs</title>
-  <meta name="description" content="How guest networking works in Podroid, implicit and user-defined port forwards, LAN reachability, and the privileged-port limit." />
+  <title>Networking &amp; port forwarding &middot; KaliDroid docs</title>
+  <meta name="description" content="How guest networking works in KaliDroid, implicit and user-defined port forwards, LAN reachability, and the privileged-port limit." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,7 +49,7 @@
 
     <main class="content">
       <h1>Networking &amp; port forwarding</h1>
-      <p class="lead">The Alpine guest has full outbound internet access from first boot. Inbound access - SSH, VNC, container services - works through port forwarding, with a few rules injected automatically and the rest configured in Settings.</p>
+      <p class="lead">The Kali guest has full outbound internet access from first boot. Inbound access - SSH, VNC, container services - works through port forwarding, with a few rules injected automatically and the rest configured in Settings.</p>
 
       <h2>Guest network: SLIRP user-mode</h2>
       <p>On the QEMU backend the guest network is provided by <strong>SLIRP</strong>, a userspace TCP/IP stack embedded inside QEMU. No root, no kernel TUN/TAP device, and no host-side network interface are involved. From inside the guest the network looks like a small NAT:</p>
@@ -66,7 +66,7 @@
         </tbody>
       </table>
 
-      <p>IPv6 is disabled on the QEMU netdev (<code>ipv6=off</code>). Outbound TCP and UDP both work. The <code>podroid-network</code> OpenRC service brings up eth0 with these addresses at boot. Because SLIRP's own forwarder is dead, the guest's <code>/etc/resolv.conf</code> lists up to two distinct device resolvers in their original order (passed via <code>podroid.dns=</code>), then deduplicated <code>8.8.8.8</code> / <code>1.1.1.1</code> fallbacks. In airplane mode, or when no valid device resolver is available, the list preserves the fallback <code>10.0.2.3</code>, <code>8.8.8.8</code>, <code>1.1.1.1</code>.</p>
+      <p>IPv6 is disabled on the QEMU netdev (<code>ipv6=off</code>). Outbound TCP and UDP both work. The <code>podroid-network</code> systemd service brings up eth0 with these addresses at boot. Because SLIRP's own forwarder is dead, the guest's <code>/etc/resolv.conf</code> lists up to two distinct device resolvers in their original order (passed via <code>podroid.dns=</code>), then deduplicated <code>8.8.8.8</code> / <code>1.1.1.1</code> fallbacks. In airplane mode, or when no valid device resolver is available, the list preserves the fallback <code>10.0.2.3</code>, <code>8.8.8.8</code>, <code>1.1.1.1</code>.</p>
 
       <div class="callout note">
         <span class="label">AVF backend</span>
@@ -82,7 +82,7 @@
         </thead>
         <tbody>
           <tr>
-            <td>SSH (dropbear)</td>
+            <td>SSH (OpenSSH)</td>
             <td><code>9922</code></td>
             <td><code>22</code></td>
             <td>TCP</td>
@@ -105,7 +105,7 @@
         </tbody>
       </table>
 
-      <p>The SSH forward is conditional: if you turn SSH off in Settings, the 9922&rarr;22 rule is not added and dropbear does not start inside the guest. The VNC and PulseAudio forwards are unconditional because the in-app X11 viewer depends on them.</p>
+      <p>The SSH forward is conditional: if you turn SSH off in Settings, the 9922&rarr;22 rule is not added and OpenSSH does not start inside the guest. The VNC and PulseAudio forwards are unconditional because the in-app X11 viewer depends on them.</p>
 
       <h2>Adding your own rules</h2>
       <p>Open <strong>Settings &rarr; Port forwards &rarr; Add</strong>. Enter a host port (on the Android device), a VM port (inside the guest), and pick TCP, UDP, or Both. On the QEMU backend rules apply live via the QMP protocol - no VM restart is needed. Rules are persisted across reboots. Next to Add there is also a <strong>Clean all</strong> button that removes every user rule at once, behind a confirmation dialog; the app's own SSH, display, and audio forwards are not affected.</p>
@@ -148,14 +148,14 @@ podroid-forward clean</code></pre>
       <pre><code><span class="c"># simplest form</span>
 podroid-notify "build finished"
 <span class="c"># with a title and priority (low | normal | high)</span>
-podroid-notify --title Podroid --priority high "container crashed"
+podroid-notify --title KaliDroid --priority high "container crashed"
 <span class="c"># reuse --id to update the same notification in place</span>
 podroid-notify --id 7 "progress 50%"</code></pre>
-      <p>Handy for long builds, downloads, cron jobs and container health alerts. Tapping the notification opens Podroid. Requires the standard Android notification permission, requested at first run.</p>
+      <p>Handy for long builds, downloads, cron jobs and container health alerts. Tapping the notification opens KaliDroid. Requires the standard Android notification permission, requested at first run.</p>
 
       <h3><code>podroid-open</code> - open a URL on the phone</h3>
       <pre><code><span class="c"># open a link in the phone's default browser</span>
-podroid-open https://github.com/ExTV/Podroid</code></pre>
+podroid-open https://github.com/saif01jo/kalidroid-</code></pre>
       <p>Hands the URL to Android's <code>ACTION_VIEW</code> intent, so it opens in whatever app handles it on the phone. Only <code>http</code> and <code>https</code> URLs are accepted.</p>
 
       <h3><code>podroid-power</code> - control the VM from inside the guest</h3>
@@ -185,7 +185,7 @@ podroid-phone-ip -a</code></pre>
 
       <div class="callout note">
         <span class="label">Using it from a container</span>
-        <p>Bind-mount the host bridge socket and the binary into the container: <code>-v /run/podroid-host.sock:/run/podroid-host.sock -v /usr/local/bin/podroid-hostd:/usr/local/bin/podroid-phone-ip:ro</code>. The binary is built statically, so it has no libc dependency at runtime and works from any container image, Alpine-based or not.</p>
+        <p>Bind-mount the host bridge socket and the binary into the container: <code>-v /run/podroid-host.sock:/run/podroid-host.sock -v /usr/local/bin/podroid-hostd:/usr/local/bin/podroid-phone-ip:ro</code>. The binary is built statically, so it has no libc dependency at runtime and works from any container image, Kali-based or not.</p>
       </div>
 
       <div class="callout note">
@@ -207,7 +207,7 @@ podroid-phone-ip -a</code></pre>
 <span class="p">$</span> curl http://&lt;phone-ip&gt;:8080</code></pre>
 
       <h2>The privileged-port limit</h2>
-      <p>Android apps run as unprivileged Linux users and do not hold <code>CAP_NET_BIND_SERVICE</code>. The Linux kernel refuses to bind a TCP or UDP socket to any port below 1024 for a process without that capability. This is a kernel-level rule, not a Podroid restriction, and there is no in-app workaround without root.</p>
+      <p>Android apps run as unprivileged Linux users and do not hold <code>CAP_NET_BIND_SERVICE</code>. The Linux kernel refuses to bind a TCP or UDP socket to any port below 1024 for a process without that capability. This is a kernel-level rule, not a KaliDroid restriction, and there is no in-app workaround without root.</p>
 
       <p>Consequences:</p>
 
@@ -232,24 +232,20 @@ podroid-phone-ip -a</code></pre>
       <p>Getting files in and out of the guest from another computer is a common first task, and which protocols can work is decided almost entirely by the privileged-port rule above. This section gives the one that works well, the one that works with a caveat, and the ones that cannot work at all, so you are not left testing them one by one.</p>
 
       <h3>SFTP, the one to reach for first</h3>
-      <p>SSH is already running on host port <code>9922</code>, so file transfer needs no second service, no extra rule, and no setup at all: the guest ships the SFTP helper alongside dropbear. Turn SSH on in Settings and connect. Any SFTP client reaches <code>&lt;phone-ip&gt;</code> on port <code>9922</code> with the guest's own credentials. WinSCP and FileZilla both speak it, as does the command line:</p>
+      <p>SSH is already running on host port <code>9922</code>, so file transfer needs no second service, no extra rule, and no setup at all: the guest ships the SFTP helper alongside OpenSSH. Turn SSH on in Settings and connect. Any SFTP client reaches <code>&lt;phone-ip&gt;</code> on port <code>9922</code> with the guest's own credentials. WinSCP and FileZilla both speak it, as does the command line:</p>
 
       <pre><code><span class="p">$</span> sftp -P 9922 root@&lt;phone-ip&gt;</code></pre>
 
       <p>It is encrypted, it needs one port instead of a range, and it goes through the rule the app already creates for you.</p>
 
-      <div class="callout note">
-        <span class="label">On an older VM image, one more line</span>
-        <p>The helper ships from v1.2.7 onwards. If <code>sftp</code> connects and then closes immediately, the image predates it: run <code>apk add openssh-sftp-server</code> in the guest once.</p>
-      </div>
-
+      
       <h3>FTP, when the client cannot do anything else</h3>
       <p>Some old clients only speak FTP. It works, but passive mode needs care: the server tells the client which port to open for the data connection, so that port has to be forwarded too. Pin the passive range to a handful of ports rather than forwarding hundreds, and forward each one to the same number on both sides.</p>
 
       <pre><code><span class="c"># inside the VM</span>
-<span class="p">#</span> apk add vsftpd
+<span class="p">#</span> apt install vsftpd
 
-<span class="c"># /etc/vsftpd/vsftpd.conf</span>
+<span class="c"># /etc/vsftpd.conf</span>
 listen=YES
 listen_ipv6=NO
 anonymous_enable=NO
@@ -264,8 +260,8 @@ pasv_max_port=42109
 pasv_address=&lt;phone-ip&gt;
 pasv_addr_resolve=NO
 
-<span class="p">#</span> rc-service vsftpd start
-<span class="p">#</span> rc-update add vsftpd</code></pre>
+<span class="p">#</span> systemctl start vsftpd
+<span class="p">#</span> systemctl enable vsftpd</code></pre>
 
       <p>Then add eleven forwards: host <code>2121</code> to VM <code>21</code> for the control connection (21 is privileged on the Android side, so it cannot be the host port), and <code>42100</code> through <code>42109</code> to the same numbers. Connect to <code>ftp://&lt;phone-ip&gt;:2121</code>.</p>
 
@@ -301,7 +297,7 @@ pasv_addr_resolve=NO
         <a class="prev" href="backends.html"><span class="dir">Previous</span>&larr; Backends: QEMU, AVF &amp; UML</a>
         <a class="next" href="packages.html"><span class="dir">Next</span>Packages &amp; services &rarr;</a>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

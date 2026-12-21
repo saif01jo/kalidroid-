@@ -103,6 +103,7 @@
                  Activity launch is always allowed to start a foreground
                  service, unlike a cold background receiver. -->
             <intent-filter>
+                <action android:name="org.kalidroid.app.action.START_VM" />
                 <action android:name="com.excp.podroid.action.START_VM" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -154,6 +155,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="org.kalidroid.app.action.START_VM" />
+                <action android:name="org.kalidroid.app.action.STOP_VM" />
                 <action android:name="com.excp.podroid.action.START_VM" />
                 <action android:name="com.excp.podroid.action.STOP_VM" />
             </intent-filter>

@@ -1,6 +1,6 @@
 # Credits & Acknowledgements
 
-Podroid stands on the shoulders of an enormous amount of open-source work. The list below covers the upstream projects whose code, designs, fonts, or themes are shipped inside the APK, along with the major Android-side dependencies. Every component remains under its own upstream license; see [LICENSE](LICENSE) for Podroid's own license (GPL v2.0).
+KaliDroid stands on the shoulders of an enormous amount of open-source work. The list below covers the upstream projects whose code, designs, fonts, or themes are shipped inside the APK, along with the major Android-side dependencies. Every component remains under its own upstream license; see [LICENSE](LICENSE) for KaliDroid's license (GPL v2.0). KaliDroid is based on the open-source KaliDroid project by ExTV and contributors.
 
 If something you maintain is included here and we missed you, please open an issue or a pull request and we will fix it.
 
@@ -8,20 +8,21 @@ If something you maintain is included here and we missed you, please open an iss
 
 ## Virtual machine stack
 
-These projects make up the actual Linux system that runs inside Podroid.
+These projects make up the actual Linux system that runs inside KaliDroid.
 
 ### Linux kernel
-Podroid ships a custom build of the upstream Linux kernel (currently 7.3) configured specifically for OCI-compatible containers under QEMU TCG.
+KaliDroid ships a custom build of the upstream Linux kernel (currently 7.3) configured specifically for OCI-compatible containers under QEMU TCG.
 
 - Project: https://kernel.org
 - License: GNU General Public License v2.0
 - Maintainers: Linus Torvalds and the Linux kernel community
 
-### Alpine Linux
-The guest userspace is a slightly customized Alpine Linux 3.24 root filesystem.
+### Kali Linux
+The guest userspace is a Kali Linux Rolling (ARM64) root filesystem built
+with mmdebstrap from the official Kali repositories.
 
-- Project: https://alpinelinux.org
-- License: per-package (see Alpine's individual package licenses)
+- Project: https://www.kali.org
+- License: per-package (see each package's license in the guest)
 
 ### Container runtimes
 The full rootless OCI stack ships pre-installed and pre-configured. Docker and LXC are bundled alongside Podman for users who prefer them.
@@ -48,7 +49,7 @@ All maintained by the containers community; primarily Apache-2.0 / GPL-2.0 licen
 - **iproute2, iptables, nftables, bridge-utils**: networking utilities maintained by netfilter.org and the Linux community
 
 ### X11 desktop stack
-The in-app X11 viewer is backed by these components running inside the VM. Podroid's Android side speaks RFB 3.8 directly (no third-party VNC client) and decodes the audio stream natively.
+The in-app X11 viewer is backed by these components running inside the VM. KaliDroid's Android side speaks RFB 3.8 directly (no third-party VNC client) and decodes the audio stream natively.
 
 - **TigerVNC** (`Xvnc`): combined X server + RFB server (https://tigervnc.org, GPL-2.0)
 - **PulseAudio**: audio server, exposing a null-sink monitor over `module-simple-protocol-tcp` (https://www.freedesktop.org/wiki/Software/PulseAudio/, LGPL-2.1)
@@ -59,7 +60,7 @@ The in-app X11 viewer is backed by these components running inside the VM. Podro
 ## Emulation
 
 ### QEMU
-QEMU provides the machine emulation that makes everything else possible. Podroid currently builds against QEMU 11.1.2, cross-compiled for arm64 Android.
+QEMU provides the machine emulation that makes everything else possible. KaliDroid currently builds against QEMU 11.1.2, cross-compiled for arm64 Android.
 
 - Project: https://www.qemu.org
 - Repository: https://gitlab.com/qemu-project/qemu
@@ -68,7 +69,7 @@ QEMU provides the machine emulation that makes everything else possible. Podroid
 - Contributors: https://www.qemu.org/contributors/
 
 ### User-Mode Linux (arm64 port)
-The experimental UML backend runs the guest as a User-Mode Linux kernel (the Linux kernel's `ARCH=um`). It is built from the out-of-tree arm64 port of User-Mode Linux by zalexdev, pinned at commit `32e5e10b8`, with Podroid's own patches and config fragments in `build-uml/kernel/`. The corresponding kernel source tarball is published with each release.
+The experimental UML backend runs the guest as a User-Mode Linux kernel (the Linux kernel's `ARCH=um`). It is built from the out-of-tree arm64 port of User-Mode Linux by zalexdev, pinned at commit `32e5e10b8`, with KaliDroid's own patches and config fragments in `build-uml/kernel/`. The corresponding kernel source tarball is published with each release.
 
 - Project: https://github.com/zalexdev/linux-um-arm64
 - Upstream: https://kernel.org (User-Mode Linux, `ARCH=um`)
@@ -76,19 +77,19 @@ The experimental UML backend runs the guest as a User-Mode Linux kernel (the Lin
 - Author of the arm64 port: zalexdev
 
 ### libslirp
-SLIRP is QEMU's user-mode network stack. Podroid links it into the QEMU binary statically.
+SLIRP is QEMU's user-mode network stack. KaliDroid links it into the QEMU binary statically.
 
 - Project: https://gitlab.freedesktop.org/slirp/libslirp
 - License: BSD-3-Clause
 
 ### libucontext
-Bionic does not implement the System V `ucontext.h` API, which QEMU coroutines depend on. Podroid links against Ariadne Conill's portable libucontext to fill the gap.
+Bionic does not implement the System V `ucontext.h` API, which QEMU coroutines depend on. KaliDroid links against Ariadne Conill's portable libucontext to fill the gap.
 
 - Project: https://github.com/kaniini/libucontext
 - License: ISC
 
 ### Limbo PC Emulator
-Limbo pioneered running QEMU on Android years ago and solved many of the platform-specific issues we no longer have to. Although Podroid is a fresh codebase with a different UI and pipeline, the lineage of "QEMU on Android" traces back to Max Kastanas's work.
+Limbo pioneered running QEMU on Android years ago and solved many of the platform-specific issues we no longer have to. Although KaliDroid is a fresh codebase with a different UI and pipeline, the lineage of "QEMU on Android" traces back to Max Kastanas's work.
 
 - Repository: https://github.com/limboemu/limbo
 - License: GNU General Public License v2.0
@@ -99,14 +100,14 @@ Limbo pioneered running QEMU on Android years ago and solved many of the platfor
 ## Terminal & UI
 
 ### Termux Terminal Emulator
-The terminal layer (xterm-256color emulator, escape-sequence parsing, mouse tracking, color theme parsing) is the Termux project's `terminal-view` and `terminal-emulator` libraries, consumed via JitPack as `com.github.termux:terminal-view:0.118.1`. Podroid rebuilds `libtermux.so` locally for 16 KB page alignment.
+The terminal layer (xterm-256color emulator, escape-sequence parsing, mouse tracking, color theme parsing) is the Termux project's `terminal-view` and `terminal-emulator` libraries, consumed via JitPack as `com.github.termux:terminal-view:0.118.1`. KaliDroid rebuilds `libtermux.so` locally for 16 KB page alignment.
 
 - Project: https://github.com/termux/termux-app
 - License: GNU General Public License v3.0
 - Maintainers: Fredrik Fornwall and the Termux community
 
 ### Color themes
-Podroid ships 122 terminal color schemes covering most of the popular ecosystem (Dracula, Nord, Solarized, Tokyo Night, Catppuccin, Gruvbox, Monokai, the base16 family, and more). The themes are sourced from the [**Gogh**](https://github.com/Gogh-Co/Gogh) project's curated collection (MIT). Individual color palette designers are credited within each `.properties` file.
+KaliDroid ships 122 terminal color schemes covering most of the popular ecosystem (Dracula, Nord, Solarized, Tokyo Night, Catppuccin, Gruvbox, Monokai, the base16 family, and more). The themes are sourced from the [**Gogh**](https://github.com/Gogh-Co/Gogh) project's curated collection (MIT). Individual color palette designers are credited within each `.properties` file.
 
 ### Bundled fonts
 
@@ -159,4 +160,4 @@ If you have contributed code, themes, fonts, or bug reports and would like to be
 
 ## Reporting missing or incorrect attribution
 
-We take attribution seriously. If you believe your work is shipped in Podroid but not properly credited, or if any information above is incorrect, please [open an issue](https://github.com/ExTV/Podroid/issues/new) and we will get it fixed quickly.
+We take attribution seriously. If you believe your work is shipped in KaliDroid but not properly credited, or if any information above is incorrect, please [open an issue](https://github.com/saif01jo/kalidroid-/issues/new) and we will get it fixed quickly.

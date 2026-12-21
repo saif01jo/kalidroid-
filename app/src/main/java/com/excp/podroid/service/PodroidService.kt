@@ -64,7 +64,7 @@ private fun runIgnoringBackgroundFgsDenial(tag: String, action: () -> Unit) {
             tag,
             "could not start/stop the VM from the background " +
                 "(${if (backgroundFgsDenied) "foreground service start disallowed" else e.message}) - " +
-                "launch Podroid so its START_VM activity intent runs in the foreground, " +
+                "launch KaliDroid so its START_VM activity intent runs in the foreground, " +
                 "or exempt the app from battery optimization",
             e,
         )
@@ -660,8 +660,8 @@ class VmControlReceiver : BroadcastReceiver() {
                     }
                 }
             }
-            ACTION_START_VM -> dispatch { PodroidService.start(context.applicationContext) }
-            ACTION_STOP_VM  -> dispatch { PodroidService.stop(context.applicationContext) }
+            ACTION_START_VM, LEGACY_ACTION_START_VM -> dispatch { PodroidService.start(context.applicationContext) }
+            ACTION_STOP_VM, LEGACY_ACTION_STOP_VM  -> dispatch { PodroidService.stop(context.applicationContext) }
         }
     }
 
@@ -670,7 +670,10 @@ class VmControlReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "VmControlReceiver"
-        const val ACTION_START_VM = "com.excp.podroid.action.START_VM"
-        const val ACTION_STOP_VM  = "com.excp.podroid.action.STOP_VM"
+        const val ACTION_START_VM = "org.kalidroid.app.action.START_VM"
+        const val ACTION_STOP_VM  = "org.kalidroid.app.action.STOP_VM"
+        // Legacy upstream action names, kept so existing automation keeps working.
+        const val LEGACY_ACTION_START_VM = "com.excp.podroid.action.START_VM"
+        const val LEGACY_ACTION_STOP_VM  = "com.excp.podroid.action.STOP_VM"
     }
 }

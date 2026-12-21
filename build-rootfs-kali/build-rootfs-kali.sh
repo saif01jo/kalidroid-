@@ -70,6 +70,9 @@ chmod 0644 "$ROOTFS/etc/podroid/forwards.conf" \
            "$ROOTFS/etc/ssh/sshd_config.d/podroid.conf"
 # argv0-dispatch symlinks onto the multi-call host bridge binary
 # (binary itself COPY'd in by the Dockerfile from vsock-builder).
+# User-facing kalidroid-* aliases (originals keep working).
+ln -sf podroid-backup "$ROOTFS/usr/local/bin/kalidroid-backup"
+ln -sf podroid-docs "$ROOTFS/usr/local/bin/kalidroid-docs"
 for n in notify forward open power headless server phone-ip; do
     ln -sf podroid-hostd "$ROOTFS/usr/local/bin/podroid-$n"
 done

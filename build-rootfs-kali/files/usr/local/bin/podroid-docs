@@ -5,7 +5,7 @@
 DOCROOT=/usr/share/doc/podroid
 
 if [ ! -d "$DOCROOT" ]; then
-    echo "podroid-docs: $DOCROOT not found" >&2
+    echo "${0##*/}: $DOCROOT not found" >&2
     exit 1
 fi
 
@@ -19,6 +19,6 @@ if command -v busybox >/dev/null 2>&1; then
 elif command -v python3 >/dev/null 2>&1; then
     exec python3 -m http.server 9980 --directory "$DOCROOT"
 else
-    echo "podroid-docs: no httpd available (busybox/python3 missing)" >&2
+    echo "${0##*/}: no httpd available (busybox/python3 missing)" >&2
     exit 1
 fi

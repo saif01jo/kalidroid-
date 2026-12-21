@@ -112,7 +112,7 @@ class ContainerBackupViewModel @Inject constructor(
     }
 
     fun copyAllCommand() {
-        copyToClipboard("podroid-backup all")
+        copyToClipboard("kalidroid-backup all")
     }
 
     fun formatSize(bytes: Long): String = repository.formatSize(bytes)
@@ -121,6 +121,6 @@ class ContainerBackupViewModel @Inject constructor(
 
     private fun copyToClipboard(text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("podroid-backup", text))
+        cm.setPrimaryClip(ClipData.newPlainText("kalidroid-backup", text))
     }
 }

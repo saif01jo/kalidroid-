@@ -1,44 +1,44 @@
 #!/bin/sh
-# Podroid container backup — export containers/images to tar archives.
-# With Downloads sharing: /mnt/downloads/Podroid/backups/
-# Otherwise: /var/backups/podroid/
+# KaliDroid container backup — export containers/images to tar archives.
+# With Downloads sharing: /mnt/downloads/KaliDroid/backups/
+# Otherwise: /var/backups/kalidroid/
 set -eu
 
 backup_root() {
 	if mountpoint -q /mnt/downloads 2>/dev/null; then
-		printf '%s\n' "/mnt/downloads/Podroid/backups"
+		printf '%s\n' "/mnt/downloads/KaliDroid/backups"
 	else
-		printf '%s\n' "/var/backups/podroid"
+		printf '%s\n' "/var/backups/kalidroid"
 	fi
 }
 
 notify_ok() {
 	body="$1"
 	if command -v podroid-notify >/dev/null 2>&1; then
-		podroid-notify --title "Podroid backup" "$body" 2>/dev/null || true
+		podroid-notify --title "KaliDroid backup" "$body" 2>/dev/null || true
 	fi
 }
 
 notify_err() {
 	body="$1"
 	if command -v podroid-notify >/dev/null 2>&1; then
-		podroid-notify --priority high --title "Podroid backup failed" "$body" 2>/dev/null || true
+		podroid-notify --priority high --title "KaliDroid backup failed" "$body" 2>/dev/null || true
 	fi
 }
 
 usage() {
-	cat <<'EOF'
+	cat <<EOF
 usage:
-  podroid-backup list
-  podroid-backup export <container> [output.tar]
-  podroid-backup save <image> [output.tar]
-  podroid-backup all
+  ${0##*/} list
+  ${0##*/} export <container> [output.tar]
+  ${0##*/} save <image> [output.tar]
+  ${0##*/} all
 
 Examples:
-  podroid-backup list
-  podroid-backup export my-nginx
-  podroid-backup save docker.io/library/nginx:latest
-  podroid-backup all
+  ${0##*/} list
+  ${0##*/} export my-nginx
+  ${0##*/} save docker.io/library/nginx:latest
+  ${0##*/} all
 EOF
 }
 

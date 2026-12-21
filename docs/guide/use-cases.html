@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Use cases · Podroid docs</title>
-  <meta name="description" content="Practical use cases for Podroid: self-hosting containers, local Linux development, GUI apps, and learning Linux." />
+  <title>Use cases · KaliDroid docs</title>
+  <meta name="description" content="Practical use cases for KaliDroid: self-hosting containers, local Linux development, GUI apps, and learning Linux." />
   <link rel="icon" type="image/png" href="../logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,12 +13,12 @@
 </head>
 <body>
   <nav>
-    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="Podroid" />Podroid</a>
+    <a class="nav-logo" href="../index.html"><img src="../logo.png" alt="KaliDroid" />KaliDroid</a>
     <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
     <ul class="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="index.html" class="cta">Docs</a></li>
-      <li><a href="https://github.com/ExTV/Podroid">GitHub</a></li>
+      <li><a href="https://github.com/saif01jo/kalidroid-">GitHub</a></li>
     </ul>
   </nav>
 
@@ -49,14 +49,14 @@
 
     <main class="content">
       <h1>Use cases</h1>
-      <p class="lead">What Podroid is genuinely good for, what it does with caveats, and what to avoid - with honest notes on TCG performance throughout.</p>
+      <p class="lead">What KaliDroid is genuinely good for, what it does with caveats, and what to avoid - with honest notes on TCG performance throughout.</p>
 
       <h2>Self-hosting via containers</h2>
       <p>Rootless Podman, Docker and LXC are all ready the moment the VM boots: Podman needs no daemon, and the Docker and LXC services are enabled in the default runlevel, so they start automatically. You can run any ARM64 container image from Docker Hub or GHCR.</p>
       <p>Port forwarding rules (see <a href="networking.html">Networking &amp; ports</a>) expose guest ports on the phone's real IP. Use a host port above 1024 for anything you expose, because an unprivileged Android app cannot bind host ports below 1024.</p>
       <p>If you have never run a container before, start with this. It serves one page and proves the whole chain works, from the container to your phone's browser:</p>
       <pre><code><span class="c"># 1. write a page for it to serve</span>
-<span class="p">$</span> mkdir -p ~/site &amp;&amp; echo '&lt;h1&gt;Hello from Podroid&lt;/h1&gt;' &gt; ~/site/index.html
+<span class="p">$</span> mkdir -p ~/site &amp;&amp; echo '&lt;h1&gt;Hello from KaliDroid&lt;/h1&gt;' &gt; ~/site/index.html
 
 <span class="c"># 2. run nginx, serving that folder on guest port 80</span>
 <span class="p">$</span> podman run -d --name hello \
@@ -103,22 +103,22 @@
       <h2>Backing up containers</h2>
       <p>The <strong>Backup</strong> screen (the home screen's <strong>Backup</strong> button, or Settings) builds shell commands for exporting a container, saving an image, listing existing backups, or backing up everything at once. It doesn't run anything itself - it builds the command and you copy it into the terminal.</p>
       <pre><code><span class="c"># The screen builds a command like this one, which you paste into the terminal</span>
-<span class="p">$</span> podman export pihole -o /mnt/downloads/Podroid/backups/pihole.tar</code></pre>
-      <p>It uses a <code>podroid-backup</code> helper when one is present in the guest, and falls back to plain <code>podman save</code> / <code>podman export</code> otherwise. Backups are written inside the guest to <code>/mnt/downloads/Podroid/backups</code>. With <a href="settings.html">Downloads folder sharing</a> enabled, that path appears on the phone under <code>Download/Podroid/backups</code>; with sharing off, backups stay inside the VM at <code>/var/backups/podroid</code>.</p>
+<span class="p">$</span> podman export pihole -o /mnt/downloads/KaliDroid/backups/pihole.tar</code></pre>
+      <p>It uses a <code>kalidroid-backup</code> helper when one is present in the guest, and falls back to plain <code>podman save</code> / <code>podman export</code> otherwise. Backups are written inside the guest to <code>/mnt/downloads/KaliDroid/backups</code>. With <a href="settings.html">Downloads folder sharing</a> enabled, that path appears on the phone under <code>Download/KaliDroid/backups</code>; with sharing off, backups stay inside the VM at <code>/var/backups/kalidroid</code>.</p>
 
       <h2>Checking VM and phone status</h2>
       <p>The <strong>Status</strong> screen (the home screen's <strong>Status</strong> button, or the monitor icon in the header) gives a single view of both sides of the system: phone RAM, storage, CPU cores, and load average (when readable) alongside the VM's status, uptime, active backend (QEMU, AVF or UML), and the phone's IP. The backend shown is the one actually running: when a forced AVF selection falls back to QEMU, Status says so explicitly ("AVF unavailable, running QEMU").</p>
       <p>It also shows a VM CPU-load graph, available on the QEMU backend only - on AVF the screen shows a note that the graph is QEMU-only - plus the VM's allocated RAM, CPU cores, disk-image usage, and bandwidth limit.</p>
 
       <h2>Local Linux development environment</h2>
-      <p>The Alpine guest is a full persistent Linux system. Install your toolchain once and it survives every reboot on the ext4 overlay.</p>
+      <p>The Kali guest is a full persistent Linux system. Install your toolchain once and it survives every reboot on the ext4 overlay.</p>
       <pre><code><span class="c"># Install a development toolchain</span>
-<span class="p">$</span> apk add git nodejs npm python3 py3-pip go gcc musl-dev make
+<span class="p">$</span> apt install git nodejs npm python3 py3-pip go gcc musl-dev make
 
 <span class="c"># SSH in from a laptop on the same Wi-Fi</span>
 <span class="p">$</span> ssh root@&lt;phone-ip&gt; -p 9922</code></pre>
       <p>Once SSH is working, VS Code Remote-SSH and JetBrains Gateway both connect without any plugin beyond their standard remote-development extension. The phone acts exactly like any remote Linux server from the laptop's point of view.</p>
-      <p>Persistence is handled by the overlayfs stack: all writes go to the ext4 <code>storage.img</code>. Packages you install with <code>apk add</code>, files you create, services you enable with <code>rc-update add</code> - all survive reboots and app updates.</p>
+      <p>Persistence is handled by the overlayfs stack: all writes go to the ext4 <code>storage.img</code>. Packages you install with <code>apt install</code>, files you create, services you enable with <code>systemctl enable</code> - all survive reboots and app updates.</p>
 
       <div class="callout tip">
         <span class="label">IO-bound vs CPU-bound work</span>
@@ -128,17 +128,17 @@
       <h2>GUI Linux apps</h2>
       <p>The in-app X11 viewer connects to an Xvnc display in the guest. Install a desktop environment or individual X11 apps and they appear directly in the viewer with touch, external keyboard and mouse, and audio forwarding.</p>
       <pre><code><span class="c"># Install XFCE and common accessories</span>
-<span class="p">$</span> apk add xfce4 xfce4-terminal mousepad ristretto xfce4-taskmanager
+<span class="p">$</span> apt install xfce4 xfce4-terminal mousepad ristretto xfce4-taskmanager
 
 <span class="c"># Install Firefox (ARM64 build)</span>
-<span class="p">$</span> apk add firefox
+<span class="p">$</span> apt install firefox
 
 <span class="c"># Install GIMP</span>
-<span class="p">$</span> apk add gimp</code></pre>
+<span class="p">$</span> apt install gimp</code></pre>
       <p>See <a href="desktop.html">Desktops &amp; X11 viewer</a> for how to start and configure the Xvnc session. Note that only X11 desktop sessions render correctly; Wayland sessions (GNOME on Wayland, Plasma Wayland, sway) do not render in the viewer - see <a href="limitations.html">Limitations</a>.</p>
 
       <h2>Learning Linux and containers</h2>
-      <p>Podroid gives you a real Linux kernel with cgroup v2, network namespaces, overlayfs, netfilter/nftables, and OpenRC - all on hardware you already own. Nothing is simulated or mocked; the same kernel features that production servers use are present and explorable.</p>
+      <p>KaliDroid gives you a real Linux kernel with cgroup v2, network namespaces, overlayfs, netfilter/nftables, and systemd - all on hardware you already own. Nothing is simulated or mocked; the same kernel features that production servers use are present and explorable.</p>
       <pre><code><span class="c"># Inspect the cgroup v2 hierarchy</span>
 <span class="p">$</span> mount | grep cgroup
 <span class="p">$</span> ls /sys/fs/cgroup/
@@ -151,23 +151,23 @@
 <span class="p">$</span> podman info | grep graphDriver
 <span class="p">$</span> mount | grep overlay
 
-<span class="c"># Explore OpenRC service management</span>
-<span class="p">$</span> rc-status
-<span class="p">$</span> rc-update add sshd default
-<span class="p">$</span> rc-service sshd start
+<span class="c"># Explore systemd service management</span>
+<span class="p">$</span> systemctl status
+<span class="p">$</span> systemctl enable sshd default
+<span class="p">$</span> systemctl sshd start
 
 <span class="c"># Inspect nftables rules added by Podman for port forwarding</span>
 <span class="p">$</span> nft list ruleset</code></pre>
-      <p>Because this is a real VM, experiments that would break a shared server are safe here - a factory reset restores a clean Alpine image in under a minute. You can deliberately crash the kernel, fill the disk, or misconfigure networking and recover immediately.</p>
+      <p>Because this is a real VM, experiments that would break a shared server are safe here - a factory reset restores a clean Kali image in under a minute. You can deliberately crash the kernel, fill the disk, or misconfigure networking and recover immediately.</p>
 
       <h2>Lightweight CLI tools and scripts</h2>
       <p>Running cron jobs, personal bots, data processing scripts, or static site generators is one of the most practical uses on TCG. These workloads are typically IO-bound or short-lived, so the 5-20x CPU penalty of TCG emulation is barely noticeable compared to the time spent waiting on network or disk.</p>
       <pre><code><span class="c"># Install common CLI tooling</span>
-<span class="p">$</span> apk add curl jq rsync htop tmux vim ffmpeg yt-dlp
+<span class="p">$</span> apt install curl jq rsync htop tmux vim ffmpeg yt-dlp
 
 <span class="c"># Run a Python script on a schedule</span>
 <span class="p">$</span> echo "*/15 * * * * python3 /root/sync.py" | crontab -
-<span class="p">$</span> rc-update add crond default &amp;&amp; rc-service crond start</code></pre>
+<span class="p">$</span> systemctl enable crond default &amp;&amp; systemctl crond start</code></pre>
 
       <h2>What works poorly</h2>
       <ul>
@@ -186,7 +186,7 @@
         <a class="prev" href="limitations.html"><span class="dir">Previous</span>&larr; Limitations &amp; troubleshooting</a>
         <span></span>
       </div>
-      <p class="docfoot">Podroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/ExTV/Podroid/issues">Open an issue</a>.</p>
+      <p class="docfoot">KaliDroid is free software (GPL). Docs for v1.3.0. Found something inaccurate? <a href="https://github.com/saif01jo/kalidroid-/issues">Open an issue</a>.</p>
     </main>
   </div>
 

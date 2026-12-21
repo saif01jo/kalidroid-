@@ -109,7 +109,8 @@ class MainActivity : ComponentActivity() {
      * (onNewIntent).
      */
     private fun handleStartVmIntent(intent: Intent?) {
-        if (intent?.action == VmControlReceiver.ACTION_START_VM) {
+        if (intent?.action == VmControlReceiver.ACTION_START_VM ||
+            intent?.action == VmControlReceiver.LEGACY_ACTION_START_VM) {
             PodroidService.start(this)
         }
     }

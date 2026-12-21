@@ -79,7 +79,7 @@
     <string name="stop_vm_to_change">停止虚拟机后才能更改这些设置。</string>
     <string name="storage">存储</string>
     <string name="autostart_on_boot">开机时启动虚拟机</string>
-    <string name="autostart_on_boot_desc">手机启动后自动开启虚拟机。自动化应用也可以通过 com.excp.podroid.action.START_VM 和 STOP_VM 意图操作触发。</string>
+    <string name="autostart_on_boot_desc">手机启动后自动开启虚拟机。自动化应用也可以通过 org.kalidroid.app.action.START_VM 和 STOP_VM 意图操作触发。</string>
     <string name="reset_vm">重置虚拟机（删除所有数据）</string>
     <string name="reset_vm_description">完全重置应用？</string>
     <string name="reset_vm_text">这将清除所有应用数据，包括虚拟机存储、设置和端口规则。应用将关闭并恢复到刚安装时的状态。</string>
@@ -101,6 +101,8 @@
     <string name="about">关于</string>
     <string name="architecture">架构</string>
     <string name="linux_distro">Linux 发行版</string>
+    <string name="based_on_label">基于</string>
+    <string name="based_on_value">Podroid by ExTV (GPL)</string>
     <string name="documentation">文档</string>
     <string name="export_diagnostic_log">导出诊断日志</string>
     <string name="avf_diagnostic">AVF (pKVM) 诊断</string>
@@ -189,7 +191,7 @@
     <string name="container_backup_location">备份位置</string>
     <string name="container_backup_guest_path">虚拟机路径</string>
     <string name="container_backup_phone_path">手机（下载目录）</string>
-    <string name="container_backup_phone_path_value">Download/Podroid/backups</string>
+    <string name="container_backup_phone_path_value">Download/KaliDroid/backups</string>
     <string name="container_backup_downloads_hint">在设置中启用下载目录共享，备份文件会出现在手机上。</string>
     <string name="container_backup_export">导出容器</string>
     <string name="container_backup_vm_stopped">运行备份命令前请先启动虚拟机。</string>
@@ -202,10 +204,10 @@
     <string name="container_backup_tools">工具</string>
     <string name="container_backup_copy_list">复制列表命令</string>
     <string name="container_backup_copy_all">复制全部备份命令</string>
-    <string name="container_backup_terminal_hint">粘贴到 KaliDroid 终端。较新的客户机镜像包含 podroid-backup；旧镜像会自动回退到 podman export。</string>
+    <string name="container_backup_terminal_hint">粘贴到 KaliDroid 终端。较新的客户机镜像包含 kalidroid-backup；旧镜像会自动回退到 podman export。</string>
     <string name="container_backup_on_phone">手机上的备份</string>
     <string name="container_backup_refresh">刷新列表</string>
-    <string name="container_backup_none">Downloads/Podroid/backups 中尚未找到备份归档。</string>
+    <string name="container_backup_none">Downloads/KaliDroid/backups 中尚未找到备份归档。</string>
     <string name="container_backup_list_error">无法读取备份文件夹，请点击刷新重试。</string>
     <string name="container_backup_copied">命令已复制</string>
 
