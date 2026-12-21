@@ -19,11 +19,17 @@ name: Build KaliDroid (debug)
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_artifacts_from_run:
+        description: 'Run ID to reuse guest/native artifacts from (skips kernel/QEMU builds)'
+        required: false
+        default: ''
   push:
     branches: [kalidroid-1.3.0]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: kalidroid-debug-${{ github.ref }}
@@ -37,10 +43,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Reuse guest assets from earlier run
+        if: inputs.reuse_artifacts_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-assets
+          path: app/src/main/assets
+          run-id: ${{ inputs.reuse_artifacts_from_run }}
+          github-token: ${{ github.token }}
+
       - name: Build kernel + initramfs
+        if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh initramfs
 
       - name: Build rootfs (Alpine for now, Kali in phase 3)
+        if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh rootfs
 
       - name: Upload guest assets
@@ -73,10 +90,37 @@ jobs:
         with:
           platforms: arm64
 
+      - name: Reuse native libs from earlier run
+        if: inputs.reuse_artifacts_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: native-libs
+          path: native-reuse
+          run-id: ${{ inputs.reuse_artifacts_from_run }}
+          github-token: ${{ github.token }}
+
+      - name: Place reused native libs
+        if: inputs.reuse_artifacts_from_run != ''
+        run: |
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/qemu out
+          cp -r native-reuse/jniLibs/arm64-v8a/. app/src/main/jniLibs/arm64-v8a/
+          cp -r native-reuse/assets/qemu/. app/src/main/assets/qemu/
+
+      - name: Reuse UML source from earlier run
+        if: inputs.reuse_artifacts_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: uml-source
+          path: out
+          run-id: ${{ inputs.reuse_artifacts_from_run }}
+          github-token: ${{ github.token }}
+
       - name: Build QEMU + bridge
+        if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh qemu
 
       - name: Build UML kernels + supervisor
+        if: inputs.reuse_artifacts_from_run == ''
         run: ./build-all.sh uml
 
       - name: Upload native libs
@@ -120,8 +164,9 @@ jobs:
       - name: Place native libs
         run: |
           mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/qemu
-          cp -r native-libs/app/src/main/jniLibs/arm64-v8a/. app/src/main/jniLibs/arm64-v8a/
-          cp -r native-libs/app/src/main/assets/qemu/. app/src/main/assets/qemu/
+          find native-libs -type f | head -50
+          cp -r native-libs/jniLibs/arm64-v8a/. app/src/main/jniLibs/arm64-v8a/
+          cp -r native-libs/assets/qemu/. app/src/main/assets/qemu/
           ls -lh app/src/main/assets app/src/main/jniLibs/arm64-v8a
 
       - name: Set up JDK 17
