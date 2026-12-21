@@ -24,7 +24,7 @@ ROOT_PASSWORD="${ROOT_PASSWORD:-podroid}"
 PACKAGES="systemd systemd-sysv udev dbus kmod iproute2 iputils-ping \
 procps psmisc e2fsprogs util-linux openssh-server sudo adduser \
 ca-certificates curl wget git vim-tiny less iptables nftables \
-bridge-utils dnsmasq tigervnc-standalone-server pulseaudio \
+bridge-utils dnsmasq-base tigervnc-standalone-server pulseaudio \
 pulseaudio-utils xterm dbus-x11 xfonts-base fonts-dejavu-core \
 kali-archive-keyring kali-linux-core podman docker.io lxc \
 lxc-templates fuse-overlayfs slirp4netns uidmap netavark aardvark-dns \
