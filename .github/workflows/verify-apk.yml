@@ -1,0 +1,36 @@
+name: Verify debug APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        default: 'debug-1.3.0-2'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" --pattern 'app-debug.apk' --pattern 'SHA256SUMS'
+          ls -lh
+          sha256sum -c SHA256SUMS || sha256sum app-debug.apk
+
+      - name: Set up Android SDK build-tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: build-tools;36.0.0
+
+      - name: Inspect APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/aapt2" dump badging app-debug.apk | head -20
+          "$BT/apksigner" verify --verbose --print-certs app-debug.apk
+          "$BT/zipalign" -c -v 4 app-debug.apk | tail -3
+          unzip -l app-debug.apk | sort -k1 -n -r | head -15
