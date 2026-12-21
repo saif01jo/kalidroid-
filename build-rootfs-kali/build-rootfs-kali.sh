@@ -42,6 +42,7 @@ mmdebstrap \
     --keyring=/usr/share/keyrings/kali-archive-keyring.gpg \
     --aptopt='APT::Install-Recommends "false"' \
     --aptopt='Acquire::Retries "3"' \
+    --setup-hook='mkdir -p "$1/var/lib/misc"' \
     --include="$(echo $PACKAGES | tr ' ' ',')" \
     kali-rolling "$ROOTFS" \
     "deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware"
