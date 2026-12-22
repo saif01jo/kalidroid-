@@ -1,0 +1,1 @@
+Full Kali Linux ARM64 in a real VM on Android, no root needed
