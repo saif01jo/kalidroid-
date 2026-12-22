@@ -1,0 +1,3 @@
+KaliDroid runs a full Kali Linux ARM64 system on Android without root, inside a real virtual machine using QEMU, AVF/pKVM, or the experimental UML backend. It is not Termux or PRoot: you get a real kernel, systemd, OpenSSH on port 9922, Downloads sharing, X11 desktop viewer, containers, and USB passthrough for wireless testing on compatible hardware.
+
+Default login: root / kalidroid (change it after first login). Requires Android 8.0+, arm64-v8a, and about 2 GB free storage for first boot.
