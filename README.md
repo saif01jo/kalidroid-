@@ -9,6 +9,11 @@
     ·
     <a href="../../issues">Report a bug</a>
   </p>
+  <p>
+    <a href="https://kalidroid.en.uptodown.com/android">
+      <img src="https://img.shields.io/badge/Get_it_on-Uptodown-00A9E0?style=for-the-badge&logo=uptodown&logoColor=white" alt="Get KaliDroid on Uptodown">
+    </a>
+  </p>
 </div>
 
 > **بالعربي:** KaliDroid بشغّل Kali Linux كامل على أندرويد بدون روت، ومش عن طريق Termux أو PRoot. التطبيق مبني من السورس، وبيشغّل كالي داخل آلة افتراضية حقيقية باستخدام AVF/pKVM إذا الجهاز بدعمها، أو QEMU، أو محرك UML التجريبي. يعني برامج الكالي بتشتغل كأنها على جهاز حقيقي، مع SSH ومشاركة ملفات وتكامل USB لاختبار الواي فاي.
@@ -163,7 +168,7 @@ device model, Android version, and backend used.
 
 ## Install
 
-1. Download the APK from [Releases](../../releases/latest).
+1. Download the APK from [Releases](../../releases/latest), or get it from [Uptodown](https://kalidroid.en.uptodown.com/android).
 2. Optionally verify it against [SHA256SUMS](SHA256SUMS).
 3. Uninstall any KaliDroid build signed with a different key first (this
    includes all 1.2.9 builds). Back up your VM data before uninstalling.
